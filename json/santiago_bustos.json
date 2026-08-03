@@ -1,0 +1,157 @@
+{
+  "alumno": "Santiago Bustos",
+  "objetivo": "Hipertrofia – bloque de VOLUMEN. 30 años, buen estado físico, 4 días semanales. Split Tren Superior / Tren Inferior x2. Cargas moderadas-progresivas, dejando 2-3 repeticiones en reserva (RIR 2-3). Técnica y rango completo prioritarios.",
+  "days": [
+    {
+      "title": "Día 1 – Tren Superior (Empuje dominante)",
+      "warmup": [
+        {"e": "Movilidad de hombros con banda", "s": "2", "r": "15", "d": "45 seg"},
+        {"e": "Band pull-apart", "s": "2", "r": "15", "d": "45 seg"},
+        {"e": "Flexiones en rodillas", "s": "2", "r": "12", "d": "60 seg"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Pecho",
+          "cfg": {},
+          "exs": [
+            {"e": "Press de banca con barra", "type": "normal", "s": "4", "r": "8-10", "d": "120", "i": "RIR 2 — bajada controlada 2 seg"},
+            {"e": "Press inclinado con barra", "type": "normal", "s": "3", "r": "10", "d": "90", "i": "banco a 30°"},
+            {"e": "Apertura con mancuernas", "type": "normal", "s": "3", "r": "12", "d": "75", "i": "estiramiento completo abajo"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Hombros",
+          "cfg": {},
+          "exs": [
+            {"e": "Press militar con mancuernas", "type": "normal", "s": "4", "r": "10", "d": "90", "i": "core firme, sin arquear lumbar"},
+            {"e": "Elevaciones laterales", "type": "normal", "s": "4", "r": "12-15", "d": "60", "i": "peso liviano, sin balanceo"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Tríceps",
+          "cfg": {},
+          "exs": [
+            {"e": "Press francés", "type": "normal", "s": "3", "r": "10-12", "d": "75", "i": "codos fijos"},
+            {"e": "Extensión en polea con soga", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "abrir la soga al final"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 2 – Tren Inferior (Cuádriceps dominante)",
+      "warmup": [
+        {"e": "Movilidad cadera dinámica", "s": "2", "r": "12", "d": "45 seg"},
+        {"e": "Sentadilla aérea", "s": "2", "r": "15", "d": "60 seg"},
+        {"e": "Puente de glúteos activación", "s": "2", "r": "15", "d": "45 seg"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Cuádriceps",
+          "cfg": {},
+          "exs": [
+            {"e": "Sentadilla con barra", "type": "normal", "s": "4", "r": "8-10", "d": "150", "i": "RIR 2 — profundidad completa"},
+            {"e": "Prensa", "type": "normal", "s": "4", "r": "12", "d": "120", "i": "pies al centro, rango completo"},
+            {"e": "Sillón cuádriceps", "type": "normal", "s": "3", "r": "12-15", "d": "75", "i": "contracción arriba 1 seg"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Isquiotibiales",
+          "cfg": {},
+          "exs": [
+            {"e": "Peso muerto rumano", "type": "normal", "s": "4", "r": "10", "d": "120", "i": "cadera atrás, espalda neutra"},
+            {"e": "Sillón de isquios", "type": "normal", "s": "3", "r": "12", "d": "75", "i": "bajada lenta 3 seg"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Gemelos",
+          "cfg": {},
+          "exs": [
+            {"e": "Elevación de gemelos", "type": "normal", "s": "4", "r": "15", "d": "45", "i": "pausa arriba y abajo"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 3 – Tren Superior (Tracción dominante)",
+      "warmup": [
+        {"e": "Movilidad de hombros con banda", "s": "2", "r": "15", "d": "45 seg"},
+        {"e": "Band pull-apart", "s": "2", "r": "15", "d": "45 seg"},
+        {"e": "Jalón ancho liviano", "s": "2", "r": "12", "d": "60 seg"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Espalda",
+          "cfg": {},
+          "exs": [
+            {"e": "Remo con barra", "type": "normal", "s": "4", "r": "8-10", "d": "120", "i": "tronco a 45°, retracción escapular"},
+            {"e": "Jalón ancho", "type": "normal", "s": "4", "r": "10-12", "d": "90", "i": "pecho arriba, codos hacia caderas"},
+            {"e": "Remo con polea", "type": "normal", "s": "3", "r": "12", "d": "75", "i": "apretar 1 seg al final"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Hombros",
+          "cfg": {},
+          "exs": [
+            {"e": "Pull face", "type": "normal", "s": "3", "r": "15", "d": "60", "i": "codos altos — deltoides posterior"},
+            {"e": "Vuelo posterior", "type": "normal", "s": "3", "r": "15", "d": "60", "i": "brazos semi-flexionados"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Bíceps",
+          "cfg": {},
+          "exs": [
+            {"e": "Curl de bíceps con barra", "type": "normal", "s": "3", "r": "10", "d": "75", "i": "sin balanceo de tronco"},
+            {"e": "Curl de bíceps inclinado", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "brazo atrás — máximo estiramiento"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 4 – Tren Inferior (Cadena posterior dominante)",
+      "warmup": [
+        {"e": "Movilidad cadera dinámica", "s": "2", "r": "12", "d": "45 seg"},
+        {"e": "Puente de glúteos activación", "s": "3", "r": "15", "d": "45 seg"},
+        {"e": "Sentadilla aérea", "s": "2", "r": "15", "d": "60 seg"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Isquiotibiales",
+          "cfg": {},
+          "exs": [
+            {"e": "Peso muerto con barra", "type": "normal", "s": "4", "r": "8", "d": "150", "i": "RIR 2 — técnica prioritaria"},
+            {"e": "Peso muerto una pierna", "type": "normal", "s": "3", "r": "10", "d": "90", "i": "c/lado, control total"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Glúteos",
+          "cfg": {},
+          "exs": [
+            {"e": "Hip Thrust", "type": "normal", "s": "4", "r": "10-12", "d": "120", "i": "pausa 1 seg arriba"},
+            {"e": "Sentadilla búlgara", "type": "normal", "s": "3", "r": "10", "d": "90", "i": "c/lado, torso levemente inclinado"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Core / Abdomen",
+          "cfg": {},
+          "exs": [
+            {"e": "Plancha frontal", "type": "normal", "s": "3", "r": "45 seg", "d": "45", "i": "columna neutra"},
+            {"e": "Abdominales elevación de piernas", "type": "normal", "s": "3", "r": "15", "d": "45", "i": "lumbar pegada"},
+            {"e": "Twist ruso", "type": "normal", "s": "3", "r": "20", "d": "45", "i": "con disco"}
+          ]
+        }
+      ]
+    }
+  ]
+}

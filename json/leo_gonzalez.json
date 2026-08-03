@@ -1,0 +1,156 @@
+{
+  "alumno": "Leo González",
+  "objetivo": "Hipertrofia – bloque de VOLUMEN. 30 años, buen estado físico, 4 días semanales. Split Empuje / Piernas / Tracción / Piernas. Cargas moderadas-progresivas con 2-3 repeticiones en reserva (RIR 2-3). Entrada en calor propia con activación específica del patrón del día.",
+  "days": [
+    {
+      "title": "Día 1 – Empuje (Pecho, Hombros, Tríceps)",
+      "warmup": [
+        {"e": "Rotaciones de hombro con banda", "s": "2", "r": "15", "d": "45 seg"},
+        {"e": "Push-ups", "s": "2", "r": "12", "d": "60 seg"},
+        {"e": "Press militar con banda", "s": "2", "r": "15", "d": "45 seg"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Pecho",
+          "cfg": {},
+          "exs": [
+            {"e": "Press inclinado con barra", "type": "normal", "s": "4", "r": "8-10", "d": "120", "i": "RIR 2 — prioriza porción clavicular"},
+            {"e": "Press de banca con mancuernas", "type": "normal", "s": "3", "r": "10-12", "d": "90", "i": "rango completo"},
+            {"e": "Fondos en cajón", "type": "normal", "s": "3", "r": "12", "d": "75", "i": "torso inclinado adelante"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Hombros",
+          "cfg": {},
+          "exs": [
+            {"e": "Press militar con barra", "type": "normal", "s": "4", "r": "8-10", "d": "120", "i": "core firme, glúteos apretados"},
+            {"e": "Vuelos laterales con mancuernas", "type": "normal", "s": "4", "r": "12-15", "d": "60", "i": "subir hasta la línea del hombro"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Tríceps",
+          "cfg": {},
+          "exs": [
+            {"e": "Press francés", "type": "normal", "s": "3", "r": "10-12", "d": "75", "i": "codos fijos apuntando arriba"},
+            {"e": "Extensión en polea unilateral", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "c/lado"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 2 – Piernas (Cuádriceps dominante)",
+      "warmup": [
+        {"e": "Bicicleta o elíptico suave", "s": "1", "r": "5 min", "d": "—"},
+        {"e": "Sentadilla aérea", "s": "2", "r": "15", "d": "60 seg"},
+        {"e": "Estocadas alternadas", "s": "2", "r": "10 c/l", "d": "60 seg"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Cuádriceps",
+          "cfg": {},
+          "exs": [
+            {"e": "Sentadilla con barra", "type": "normal", "s": "5", "r": "8", "d": "150", "i": "RIR 2 — carga progresiva semana a semana"},
+            {"e": "Sentadilla búlgara", "type": "normal", "s": "3", "r": "10", "d": "90", "i": "c/lado"},
+            {"e": "Sillón cuádriceps", "type": "normal", "s": "3", "r": "15", "d": "60", "i": "contracción arriba"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Isquiotibiales",
+          "cfg": {},
+          "exs": [
+            {"e": "Peso muerto rumano", "type": "normal", "s": "3", "r": "12", "d": "120", "i": "foco en estiramiento"},
+            {"e": "Puente de isquios", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "talones cerca del glúteo"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Gemelos",
+          "cfg": {},
+          "exs": [
+            {"e": "Elevación de gemelos", "type": "normal", "s": "4", "r": "15", "d": "45", "i": "pausa arriba 1 seg"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 3 – Tracción (Espalda, Bíceps)",
+      "warmup": [
+        {"e": "Rotaciones de hombro con banda", "s": "2", "r": "15", "d": "45 seg"},
+        {"e": "Vuelo posterior con banda", "s": "2", "r": "15", "d": "45 seg"},
+        {"e": "Jalón ancho liviano", "s": "2", "r": "12", "d": "60 seg"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Espalda",
+          "cfg": {},
+          "exs": [
+            {"e": "Remo con barra", "type": "normal", "s": "4", "r": "8-10", "d": "120", "i": "RIR 2 — tronco estable"},
+            {"e": "Jalón ancho", "type": "normal", "s": "4", "r": "10-12", "d": "90", "i": "pecho arriba"},
+            {"e": "Remo con mancuernas en banco", "type": "normal", "s": "3", "r": "12", "d": "75", "i": "c/lado, apoyado en banco"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Hombros",
+          "cfg": {},
+          "exs": [
+            {"e": "Pull face", "type": "normal", "s": "4", "r": "15", "d": "60", "i": "clave para salud del hombro y postura"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Bíceps",
+          "cfg": {},
+          "exs": [
+            {"e": "Curl de bíceps con barra Z", "type": "normal", "s": "4", "r": "10", "d": "75", "i": "muñecas cómodas"},
+            {"e": "Curl de bíceps concentrado", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "c/lado, pico de contracción"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 4 – Piernas (Cadena posterior y glúteo)",
+      "warmup": [
+        {"e": "Bicicleta o elíptico suave", "s": "1", "r": "5 min", "d": "—"},
+        {"e": "Puente de glúteos activación", "s": "3", "r": "15", "d": "45 seg"},
+        {"e": "Buenos días con banda", "s": "2", "r": "15", "d": "45 seg"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Isquiotibiales",
+          "cfg": {},
+          "exs": [
+            {"e": "Peso muerto con barra", "type": "normal", "s": "4", "r": "6-8", "d": "180", "i": "RIR 2 — técnica prioritaria"},
+            {"e": "Sillón de isquios", "type": "normal", "s": "4", "r": "12", "d": "75", "i": "bajada lenta 3 seg"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Glúteos",
+          "cfg": {},
+          "exs": [
+            {"e": "Hip Thrust", "type": "normal", "s": "4", "r": "10", "d": "120", "i": "pausa 1 seg arriba"},
+            {"e": "Patada de glúteo en polea", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "c/lado"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Core / Abdomen",
+          "cfg": {},
+          "exs": [
+            {"e": "Abdominales colgado", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "sin balanceo"},
+            {"e": "Plancha pies elevados", "type": "normal", "s": "3", "r": "40 seg", "d": "45", "i": ""},
+            {"e": "Bicicleta con disco extendido", "type": "normal", "s": "3", "r": "20", "d": "45", "i": ""}
+          ]
+        }
+      ]
+    }
+  ]
+}

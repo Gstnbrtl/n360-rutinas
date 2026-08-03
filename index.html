@@ -730,6 +730,7 @@ select option{background:var(--surface);color:var(--text)}
   <button class="btn btn-dark btn-sm" onclick="saveRoutine()">💾 Guardar</button>
   <button class="btn btn-dark btn-sm" onclick="saveAsNew()" title="Guardar como rutina nueva sin reemplazar la actual" style="font-size:.78rem">✚ Nueva</button>
   <button class="btn btn-dark btn-sm" onclick="genPDF()">📄 PDF</button>
+  <button class="btn btn-dark btn-sm" onclick="genPDFAccesible()" title="PDF con letra grande para baja visión">🔎 PDF accesible</button>
   <button class="btn btn-red" onclick="genXL()">⬇ Excel (JSON)</button>
 </div>
 </div><!-- /view-editor -->
@@ -1079,7 +1080,8 @@ select option{background:var(--surface);color:var(--text)}
 
     </div>
 
-    <div id="portalPdfBtn" style="display:none;position:fixed;bottom:1.5rem;right:1.25rem;z-index:200">
+    <div id="portalPdfBtn" style="display:none;position:fixed;bottom:1.5rem;right:1.25rem;z-index:200;flex-direction:column;gap:.6rem;align-items:flex-end">
+      <button onclick="portalExportPDFAccesible()" title="PDF con letra grande" style="background:var(--surface);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:50px;padding:.7rem 1.2rem;font-family:var(--font-cond);font-size:.9rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.45);display:flex;align-items:center;gap:.5rem">🔎 Letra grande</button>
       <button onclick="portalExportPDF()" style="background:var(--red);color:#fff;border:none;border-radius:50px;padding:.8rem 1.35rem;font-family:var(--font-cond);font-size:.95rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;box-shadow:0 4px 20px rgba(232,50,31,.45);display:flex;align-items:center;gap:.5rem">📄 PDF</button>
     </div>
 
@@ -4080,46 +4082,47 @@ function genPDF(preloadedData, fecha){
   // ── Render a single training day at current y position ──
   // Returns the new y after rendering
   function renderDay(day, di, startY) {
+    var S = SCALE;
     var y = startY;
 
-    // Day header — red
-    fillRect(marginL, y, colW, 9, red);
-    setFont('bold', 11, white);
-    drawText('ENTRENAMIENTO '+(di+1)+'  -  '+(day.title||''), marginL+3, y+6.2);
-    y += 9;
+    // Day header - red
+    fillRect(marginL, y, colW, 9*S, red);
+    setFont('bold', 11*S, white);
+    drawText('ENTRENAMIENTO '+(di+1)+'  -  '+(day.title||''), marginL+3, y+6.2*S);
+    y += 9*S;
 
-    // Col headers — blue
-    fillRect(marginL, y, colW, 6, blue);
-    setFont('bold', 7.5, white);
+    // Col headers - blue
+    fillRect(marginL, y, colW, 6*S, blue);
+    setFont('bold', 7.5*S, white);
     var cx = marginL+1.5, cumX = cx;
     var colLabels = ['EJERCICIO','S','REPS/T','DESC','INDICACIONES'];
     var colAligns = ['left','center','center','center','left'];
     colLabels.forEach(function(lbl, ci){
       var x2 = cumX + (colAligns[ci]==='center' ? cols[ci]/2 : 0);
-      drawText(lbl, x2, y+4.2, {align:colAligns[ci]});
+      drawText(lbl, x2, y+4.2*S, {align:colAligns[ci]});
       cumX += cols[ci];
     });
-    y += 6;
+    y += 6*S;
 
     // Warmup
     if(day.warmup && day.warmup.length){
-      fillRect(marginL, y, colW, 5.5, wuBg);
-      setFont('bolditalic', 7.5, wuTxt);
-      drawText(BULLET+'  CALENTAMIENTO', marginL+2, y+4);
-      setFont('italic', 6.5, [80, 100, 160]);
-      drawText('(activar muscular y articular antes de comenzar)', marginL+42, y+4);
-      y += 5.5;
+      fillRect(marginL, y, colW, 5.5*S, wuBg);
+      setFont('bolditalic', 7.5*S, wuTxt);
+      drawText(BULLET+'  CALENTAMIENTO', marginL+2, y+4*S);
+      setFont('italic', 6.5*S, [80, 100, 160]);
+      drawText('(activar muscular y articular antes de comenzar)', marginL+42, y+4*S);
+      y += 5.5*S;
       day.warmup.forEach(function(w, wi){
-        fillRect(marginL, y, colW, 6, wi%2===0?[235,245,251]:wuBg);
-        setFont('normal', 8.5, wuTxt);
+        fillRect(marginL, y, colW, 6*S, wi%2===0?[235,245,251]:wuBg);
+        setFont('normal', 8.5*S, wuTxt);
         var rx = marginL+1.5, rxc = rx;
         [w.e,w.s,w.r,w.d,''].forEach(function(val,ci){
           var al = colAligns[ci];
           var x2 = rxc + (al==='center'?cols[ci]/2:0);
-          drawText(val||'', x2, y+4.2, {align:al, maxWidth:cols[ci]-2});
+          drawText(val||'', x2, y+4.2*S, {align:al, maxWidth:cols[ci]-2});
           rxc += cols[ci];
         });
-        y += 6;
+        y += 6*S;
       });
     }
 
@@ -4136,12 +4139,11 @@ function genPDF(preloadedData, fecha){
         lBg=tbBg; lTxt=tbTxt; serC=tbTxt;
         if(blk.cfg) lbl += '  [TABATA '+blk.cfg.work+'/'+blk.cfg.rest+'x'+blk.cfg.rounds+']';
       }
-      // Block label with left accent bar
-      fillRect(marginL, y, 2, 5.5, lTxt);
-      fillRect(marginL+2, y, colW-2, 5.5, lBg);
-      setFont('bolditalic', 8, lTxt);
-      drawText(lbl, marginL+4, y+4, {maxWidth:colW-6});
-      y += 5.5;
+      fillRect(marginL, y, 2, 5.5*S, lTxt);
+      fillRect(marginL+2, y, colW-2, 5.5*S, lBg);
+      setFont('bolditalic', 8*S, lTxt);
+      drawText(lbl, marginL+4, y+4*S, {maxWidth:colW-6});
+      y += 5.5*S;
 
       blk.exs.forEach(function(ex, ei){
         var rxc = marginL+1.5;
@@ -4149,23 +4151,23 @@ function genPDF(preloadedData, fecha){
         var cColors=[dark,serC,gray,gray,gray];
         var cBolds=['bold','bold','normal','normal','normal'];
         var cSizes=[9,8.5,8,8,7.5];
-        fillRect(marginL, y, colW, 6, ei%2===0?rowA:rowB);
+        fillRect(marginL, y, colW, 6*S, ei%2===0?rowA:rowB);
         rowVals.forEach(function(val,ci){
-          setFont(cBolds[ci], cSizes[ci], cColors[ci]);
+          setFont(cBolds[ci], cSizes[ci]*S, cColors[ci]);
           var al=colAligns[ci];
           var x2=rxc+(al==='center'?cols[ci]/2:0);
-          drawText(val||'', x2, y+4.2, {align:al, maxWidth:cols[ci]-2});
+          drawText(val||'', x2, y+4.2*S, {align:al, maxWidth:cols[ci]-2});
           rxc+=cols[ci];
         });
-        y+=6;
+        y+=6*S;
       });
     });
 
-    // Cardio recommendation — compact one line
-    y += 2;
-    setFont('italic', 7, [50, 140, 80]);
+    // Cardio recommendation - compact one line
+    y += 2*S;
+    setFont('italic', 7*S, [50, 140, 80]);
     drawText('>> Finalizar con 10 min de cardio leve (bicicleta o caminata en cinta).', marginL+2, y);
-    y += 4;
+    y += 4*S;
 
     return y;
   }
@@ -4212,72 +4214,249 @@ function genPDF(preloadedData, fecha){
 
   // ── LAYOUT: 2 entrenamientos por página ──
   var days = data.days;
-  var di = 0;
+  var startY1 = y;              // inicio de contenido en la pagina 1 (tras el encabezado)
+  var startYO = marginT + 6;    // inicio de contenido en las paginas siguientes
+  var perPage = 2;             // 2 entrenamientos por hoja (4 dias -> 2 hojas)
+  var gapBetween = 7;          // separacion entre dos dias en la misma hoja
+  var footerH = 9;
 
-  while(di < days.length) {
-    // First day of this page/column
-    var day1 = days[di];
-    var h1 = measureDay(day1);
+  // Reparte los dias en grupos de 2 (una hoja por grupo)
+  var pages = [];
+  for(var pi=0; pi<days.length; pi+=perPage){ pages.push(days.slice(pi, pi+perPage)); }
 
-    // Check if there's a second day that fits
-    var day2 = (di+1 < days.length) ? days[di+1] : null;
-    var h2 = day2 ? measureDay(day2) : 0;
-
-    var availH = pageH - y - marginB;
-
-    if(di > 0 && h1 > availH) {
-      // Need a new page for this day
-      doc.addPage();
-      pageNum++;
-      y = marginT + 6;
-      drawPageHeader(pageNum);
-      availH = pageH - y - marginB;
-    }
-
-    // Render day 1
-    y = renderDay(day1, di, y);
-    di++;
-
-    // Try to fit day 2 on same page
-    if(day2) {
-      var gap = 4;
-      var remainH = pageH - (y + gap) - marginB;
-      if(h2 <= remainH) {
-        // Fits — add separator and render day 2
-        y += gap;
-        fillRect(marginL, y, colW, 0.5, [200,200,200]);
-        y += 3;
-        y = renderDay(day2, di, y);
-        di++;
-      } else {
-        // Doesn't fit — new page for day 2
-        doc.addPage();
-        pageNum++;
-        y = marginT + 6;
-        drawPageHeader(pageNum);
-        y = renderDay(day2, di, y);
-        di++;
-      }
-    }
-
-    // After every 2 days, go to new page (if more days remain)
-    if(di < days.length) {
-      doc.addPage();
-      pageNum++;
-      y = marginT;
-      drawPageHeader(pageNum);
-    }
+  // Altura (sin escalar) que necesita cada hoja
+  function pageNeeded(pg, isLast){
+    var s = 0;
+    pg.forEach(function(d, idx){ s += measureDay(d) + (idx>0 ? gapBetween : 0); });
+    if(isLast) s += footerH;
+    return s;
   }
 
-  // Footer on last page
-  y += 3;
+  // Factor de escala: la hoja mas exigente define cuanto hay que comprimir
+  var SCALE = 1;
+  pages.forEach(function(pg, idx){
+    var avail = (idx===0 ? (pageH - marginB - startY1) : (pageH - marginB - startYO));
+    var need  = pageNeeded(pg, idx===pages.length-1);
+    if(need > avail){ SCALE = Math.min(SCALE, avail / need); }
+  });
+  if(SCALE < 0.6) SCALE = 0.6;   // piso de legibilidad
+  if(SCALE > 1)   SCALE = 1;     // nunca agrandar
+
+  // Render de cada hoja
+  pages.forEach(function(pg, idx){
+    if(idx === 0){
+      y = startY1;
+    } else {
+      doc.addPage(); pageNum++;
+      y = startYO;
+      drawPageHeader(pageNum);
+    }
+    pg.forEach(function(d, j){
+      if(j > 0){
+        y += 4*SCALE;
+        fillRect(marginL, y, colW, 0.5, [200,200,200]);
+        y += 3*SCALE;
+      }
+      var gi = idx*perPage + j;   // indice global del dia (titulo ENTRENAMIENTO n)
+      y = renderDay(d, gi, y);
+    });
+  });
+
+  // Footer en la ultima pagina
+  y += 3*SCALE;
   fillRect(marginL, y, colW, 5.5, subBg);
   setFont('italic', 7.5, gray);
   drawText('N360  -  Sistema de Rutinas  -  Centro de Entrenamiento y Salud', marginL+colW/2, y+3.8, {align:'center'});
 
-  var fname = 'N360_'+((data.alumno||'Rutina').replace(/\s+/g,'_'))+'_rutina.pdf';
+    var fname = 'N360_'+((data.alumno||'Rutina').replace(/\s+/g,'_'))+'_rutina.pdf';
   doc.save(fname);
   showToast('PDF descargado: '+fname);
+}
+
+// ════════════════════════════════════
+// PDF ACCESIBLE (letra grande, baja vision)
+// Prioriza el tamano de letra: solo nombre del ejercicio + series/reps/descanso.
+// Sin observaciones. Auto-escala para intentar 2 hojas sin achicar demasiado.
+// ════════════════════════════════════
+function genPDFAccesible(preloadedData, fecha){
+  var data = preloadedData || collect();
+  if(!fecha && typeof editorCid !== 'undefined' && editorCid && typeof editorRid !== 'undefined' && editorRid && typeof clients !== 'undefined' && clients[editorCid]){
+    var _er = clients[editorCid].routines.find(function(r){return r.id===editorRid;});
+    if(_er) fecha = _er.date||'';
+  }
+  if(!fecha) fecha = new Date().toLocaleDateString('es-AR');
+
+  var doc = new jspdf.jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
+  var pageW = 210, pageH = 297;
+  var marginL = 12, marginR = 12, marginT = 13, marginB = 11;
+  var colW = pageW - marginL - marginR;
+  var cols = [colW*0.52, colW*0.14, colW*0.16, colW*0.18];
+  var pageNum = 1;
+
+  var red   = [214, 40, 40];
+  var navy  = [26, 37, 47];
+  var blue  = [27, 79, 114];
+  var black = [17, 17, 17];
+  var white = [255, 255, 255];
+  var wuBg  = [225, 240, 250];
+  var wuBg2 = [240, 248, 255];
+  var wuTxt = [20, 60, 100];
+  var blkBg = [246, 230, 230];
+  var blkTxt= [150, 30, 30];
+  var rowA  = [255, 255, 255];
+  var rowB  = [237, 242, 247];
+  var gray  = [90, 90, 90];
+
+  function setFont(style, size, color){
+    doc.setFont('helvetica', style||'normal');
+    doc.setFontSize(size||12);
+    doc.setTextColor(color?color[0]:17, color?color[1]:17, color?color[2]:17);
+  }
+  function fillRect(x, yy, w, h, color){ doc.setFillColor(color[0],color[1],color[2]); doc.rect(x, yy, w, h, 'F'); }
+  function drawText(text, x, yy, opts){ var o=opts||{}; doc.text(String(text||''), x, yy, {maxWidth:o.maxWidth||undefined, align:o.align||'left'}); }
+
+  function drawPageHeader(pn){
+    fillRect(marginL, marginT-3, colW, 1.6, red);
+    setFont('bold', 8.5, gray);
+    doc.text('N360 - Rutina (letra grande)'+(data.alumno?' - '+data.alumno:''), marginL, marginT+1.5);
+    doc.text('Pag. '+pn, pageW - marginR, marginT+1.5, {align:'right'});
+  }
+
+  // Altura aproximada (S=1) para decidir la escala. Filas compactas, fuente grande.
+  function measureDayA(day){
+    var h = 11 + 8; // titulo dia + encabezado columnas
+    if(day.warmup && day.warmup.length){ h += 7 + day.warmup.length*8; }
+    day.blocks.forEach(function(blk){ if(!blk.muscle && !blk.exs.length) return; h += 7 + blk.exs.length*9; });
+    return h;
+  }
+
+  var SCALE = 1;
+
+  function drawColHeader(yy){
+    fillRect(marginL, yy, colW, 8*SCALE, blue);
+    setFont('bold', 11*SCALE, white);
+    var labels = ['EJERCICIO','SERIES','REPS','DESCANSO'];
+    var aligns = ['left','center','center','center'];
+    var cum = marginL;
+    labels.forEach(function(lbl, ci){
+      var al = aligns[ci];
+      var x2 = al==='center' ? cum+cols[ci]/2 : cum+3;
+      drawText(lbl, x2, yy+5.6*SCALE, {align:al});
+      cum += cols[ci];
+    });
+    return yy + 8*SCALE;
+  }
+
+  var y = 0;
+  function ensure(h, repeatHeader){
+    if(y + h > pageH - marginB){
+      doc.addPage(); pageNum++; drawPageHeader(pageNum); y = marginT + 5;
+      if(repeatHeader) y = drawColHeader(y);
+    }
+  }
+
+  function renderDayA(day, di){
+    var S = SCALE;
+    ensure(11*S + 8*S + 9*S, false);
+    fillRect(marginL, y, colW, 11*S, red);
+    setFont('bold', 15*S, white);
+    drawText('DIA '+(di+1)+'  -  '+(day.title||''), marginL+3, y+7.5*S, {maxWidth:colW-6});
+    y += 11*S;
+    y = drawColHeader(y);
+    if(day.warmup && day.warmup.length){
+      ensure(7*S + 8*S, true);
+      fillRect(marginL, y, colW, 7*S, wuBg);
+      setFont('bolditalic', 11*S, wuTxt);
+      drawText('CALENTAMIENTO', marginL+3, y+5*S);
+      y += 7*S;
+      day.warmup.forEach(function(w, wi){
+        ensure(8*S, true);
+        fillRect(marginL, y, colW, 8*S, wi%2 ? wuBg : wuBg2);
+        setFont('bold', 12*S, black);
+        var wl = doc.splitTextToSize(w.e||'', cols[0]-5);
+        doc.text(wl[0]||'', marginL+3, y+5.6*S);
+        setFont('normal', 12*S, black);
+        var wv = [w.s, w.r, w.d]; var wcx = marginL+cols[0];
+        [1,2,3].forEach(function(k){ drawText(wv[k-1]||'', wcx+cols[k]/2, y+5.6*S, {align:'center'}); wcx += cols[k]; });
+        y += 8*S;
+      });
+    }
+    day.blocks.forEach(function(blk){
+      if(!blk.muscle && !blk.exs.length) return;
+      var lbl = (blk.muscle||'Bloque');
+      if(blk.type==='amrap' && blk.cfg) lbl += '  [AMRAP '+blk.cfg.time+']';
+      if(blk.type==='tabata' && blk.cfg) lbl += '  [TABATA '+blk.cfg.work+'/'+blk.cfg.rest+']';
+      ensure(7*S + 9*S, true);
+      fillRect(marginL, y, colW, 7*S, blkBg);
+      setFont('bold', 12*S, blkTxt);
+      drawText(lbl, marginL+3, y+5*S, {maxWidth:colW-6});
+      y += 7*S;
+      blk.exs.forEach(function(ex, ei){
+        setFont('bold', 14*S, black);
+        var lines = doc.splitTextToSize(ex.e||'', cols[0]-5);
+        if(lines.length>2) lines = lines.slice(0,2);
+        var rowH = Math.max(9*S, lines.length*5.2*S + 3.4*S);
+        ensure(rowH, true);
+        fillRect(marginL, y, colW, rowH, ei%2 ? rowB : rowA);
+        setFont('bold', 14*S, black);
+        lines.forEach(function(ln, k){ doc.text(ln, marginL+3, y + 5.8*S + k*5.2*S); });
+        setFont('bold', 13.5*S, black);
+        var midY = y + rowH/2 + 2*S;
+        var vals = [ex.s, ex.r, ex.d]; var cxs = marginL+cols[0];
+        [1,2,3].forEach(function(k){ drawText(vals[k-1]||'', cxs+cols[k]/2, midY, {align:'center'}); cxs += cols[k]; });
+        y += rowH;
+      });
+    });
+  }
+
+  // Encabezado global (pagina 1)
+  drawPageHeader(pageNum);
+  y = marginT + 6;
+  fillRect(marginL, y, colW, 13, navy);
+  setFont('bold', 17, white);
+  drawText((data.alumno||'Alumno') + '  -  RUTINA', marginL+4, y+8.9);
+  if(fecha){ setFont('normal', 10, [210,210,210]); drawText(fecha, pageW-marginR-4, y+8.9, {align:'right'}); }
+  y += 13;
+  if(data.objetivo){
+    fillRect(marginL, y, colW, 7, [236,240,241]);
+    setFont('bold', 10.5, [70,70,70]);
+    drawText(data.objetivo, marginL+4, y+4.9, {maxWidth:colW-8});
+    y += 7;
+  }
+  fillRect(marginL, y, colW, 1.4, red);
+  y += 3.5;
+
+  var startY1 = y;
+  var startYO = marginT + 5;
+
+  // Escala: intenta 2 dias por hoja manteniendo la letra grande
+  var days = data.days;
+  var perPage = 2, gapBetween = 6;
+  var pages = [];
+  for(var pi=0; pi<days.length; pi+=perPage){ pages.push(days.slice(pi, pi+perPage)); }
+  pages.forEach(function(pg, idx){
+    var avail = (idx===0 ? (pageH - marginB - startY1) : (pageH - marginB - startYO));
+    var need = 0;
+    pg.forEach(function(d, k){ need += measureDayA(d) + (k>0 ? gapBetween : 0); });
+    if(need > avail){ SCALE = Math.min(SCALE, avail / need); }
+  });
+  if(SCALE < 1) SCALE *= 0.95;   // margen de seguridad (el render agrega separadores)
+  if(SCALE < 0.7) SCALE = 0.7;   // piso: la letra no baja de aca
+  if(SCALE > 1)   SCALE = 1;
+
+  // Render con flujo (si un dia no entra, agrega hoja)
+  days.forEach(function(day, di){
+    if(di > 0){
+      y += gapBetween*SCALE;
+      fillRect(marginL, y, colW, 0.6, [190,190,190]);
+      y += 3.5*SCALE;
+    }
+    renderDayA(day, di);
+  });
+
+  var fname = 'N360_'+((data.alumno||'Rutina').replace(/\s+/g,'_'))+'_LETRA_GRANDE.pdf';
+  doc.save(fname);
+  showToast('PDF accesible descargado: '+fname);
 }
 
 // ════════════════════════════════════
@@ -5727,7 +5906,7 @@ async function loadClientPortal(user){
     document.getElementById('portalRoutineDate').textContent = latestRut.date ? 'Rutina del ' + latestRut.date : '';
     portalRenderDay(0);
     document.getElementById('portalRoutineCard').style.display = '';
-    document.getElementById('portalPdfBtn').style.display = '';
+    document.getElementById('portalPdfBtn').style.display = 'flex';
     document.getElementById('portalNoRoutine').style.display = 'none';
   } else {
     document.getElementById('portalRoutineCard').style.display = 'none';
@@ -6048,6 +6227,16 @@ function portalExportPDF(){
   } catch(e) {
     showToast('Error PDF: ' + e.message);
     console.error('portalExportPDF error:', e, _portalRoutineData);
+  }
+}
+
+function portalExportPDFAccesible(){
+  if(!_portalRoutineData){ showToast('⚠ No hay rutina para exportar'); return; }
+  try {
+    genPDFAccesible(_portalRoutineData, _portalRoutineDate);
+  } catch(e) {
+    showToast('Error PDF: ' + e.message);
+    console.error('portalExportPDFAccesible error:', e, _portalRoutineData);
   }
 }
 
@@ -6411,7 +6600,7 @@ function portalShowTab(tab){
   const isRutina = tab === 'rutina';
   document.getElementById('portalTabRutina').style.display = isRutina ? '' : 'none';
   document.getElementById('portalTabDatos').style.display  = isRutina ? 'none' : '';
-  document.getElementById('portalPdfBtn').style.display    = isRutina && _portalRoutineData ? '' : 'none';
+  document.getElementById('portalPdfBtn').style.display    = isRutina && _portalRoutineData ? 'flex' : 'none';
   const btnR = document.getElementById('portalTabBtnRutina');
   const btnD = document.getElementById('portalTabBtnDatos');
   btnR.style.background = isRutina ? 'var(--red)' : 'transparent';

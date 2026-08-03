@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Agenda de Entrenamiento — Prototipo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@500;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0C12;
+  --surface:#13141C;
+  --surface2:#191A24;
+  --border:#2C2D3C;
+  --red:#E8621A; --red2:#FF7C35; --red-dim:rgba(232,98,26,.15);
+  --green:#22C55E; --green-dim:rgba(34,197,94,.12);
+  --blue:#4DA8FF; --bluedim:rgba(77,168,255,.12);
+  --amber:#FF9F0A; --amber-dim:rgba(255,159,10,.14);
+  --text:#E8EAF2;
+  --gray:#7A8099;
+  --font-display:'Bebas Neue',sans-serif;
+  --font-cond:'Barlow Condensed',sans-serif;
+  --font-body:'Barlow',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh}
+.proto-banner{background:var(--red);color:#fff;text-align:center;padding:.4rem;font-family:var(--font-cond);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.screen{display:none;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:3rem}
+.screen.on{display:block}
+.hdr{background:#0F1117;padding:.9rem 1.1rem;display:flex;align-items:center;gap:.75rem;position:sticky;top:0;z-index:10;border-bottom:1px solid rgba(255,255,255,.06)}
+.hdr h2{flex:1;text-align:center;font-family:var(--font-display);font-size:1.15rem;letter-spacing:.06em;font-weight:400;color:#fff}
+.btn-back{flex-shrink:0;height:34px;padding:0 .9rem;border-radius:10px;background:rgba(255,255,255,.08);border:none;color:#fff;font-size:.82rem;font-family:var(--font-cond);font-weight:700;letter-spacing:.04em;cursor:pointer}
+.spacer34{width:34px;flex-shrink:0}
+.body-pad{padding:1.2rem 1rem}
+h1.title{font-family:var(--font-display);font-size:2.1rem;letter-spacing:.03em;color:#fff;margin-bottom:.3rem}
+p.sub{color:var(--gray);font-size:.88rem;margin-bottom:1.4rem}
+label{display:block;font-family:var(--font-cond);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray);margin:1rem 0 .4rem}
+input,select{width:100%;padding:.7rem .8rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font-body);font-size:.95rem}
+.chip-row{display:flex;gap:.5rem;flex-wrap:wrap}
+.chip{flex:1;min-width:64px;text-align:center;padding:.65rem .4rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;font-family:var(--font-cond);font-weight:700;font-size:.78rem;color:var(--gray);cursor:pointer;transition:all .15s}
+.chip.sel{background:var(--red-dim);border-color:var(--red);color:var(--red2)}
+.btn{font-family:var(--font-cond);font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:.06em;padding:.8rem 1.2rem;border-radius:10px;border:none;cursor:pointer;width:100%;margin-top:1rem}
+.btn-primary{background:var(--red);color:#fff}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-sm{width:auto;padding:.5rem .9rem;font-size:.75rem;margin-top:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.1rem;margin-bottom:1rem}
+.block-card{display:flex;align-items:center;justify-content:space-between}
+.block-type{font-family:var(--font-display);font-size:1.3rem;letter-spacing:.04em;color:#fff}
+.block-meta{font-family:var(--font-cond);font-size:.75rem;color:var(--gray);margin-top:.15rem}
+.consejo{font-size:.82rem;color:var(--text);line-height:1.4;margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--border)}
+.chip-tag{font-family:var(--font-cond);font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:20px}
+.tag-volumen{background:var(--bluedim);color:var(--blue)}
+.tag-intensidad{background:var(--red-dim);color:var(--red2)}
+.tag-deload{background:var(--amber-dim);color:var(--amber)}
+.muscle-row{margin-bottom:.9rem}
+.muscle-row-top{display:flex;justify-content:space-between;font-family:var(--font-cond);font-size:.82rem;font-weight:700;margin-bottom:.35rem}
+.muscle-row-top .m-name{color:var(--text);text-transform:uppercase;letter-spacing:.04em}
+.muscle-row-top .m-count{color:var(--gray)}
+.bar-track{height:10px;background:var(--surface2);border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+.bar-fill{height:100%;border-radius:6px;transition:width .3s}
+.tile-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.5rem}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem .8rem;text-align:center;cursor:pointer;font-family:var(--font-cond);font-weight:700;font-size:.85rem;color:var(--text);text-transform:uppercase;letter-spacing:.04em}
+.tile .ic{font-size:1.5rem;display:block;margin-bottom:.4rem}
+.stepper{display:flex;align-items:center;justify-content:center;gap:1.2rem;margin:1.2rem 0}
+.stepper button{width:52px;height:52px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:#fff;font-size:1.4rem;cursor:pointer}
+.stepper .val{font-family:var(--font-display);font-size:2.4rem;color:#fff;min-width:60px;text-align:center}
+.nutri-card{display:flex;align-items:baseline;justify-content:space-between;padding:.9rem 0;border-bottom:1px solid var(--border)}
+.nutri-card:last-child{border-bottom:none}
+.nutri-label{font-family:var(--font-cond);font-size:.78rem;color:var(--gray);text-transform:uppercase;letter-spacing:.05em}
+.nutri-val{font-family:var(--font-display);font-size:1.4rem;color:#fff}
+.alert-box{background:var(--amber-dim);border:1px solid var(--amber);border-radius:12px;padding:.85rem 1rem;margin-bottom:.7rem}
+.alert-box p{font-size:.82rem;line-height:1.4;color:var(--text)}
+.alert-box .alert-title{font-family:var(--font-cond);font-weight:800;color:var(--amber);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem}
+.alert-box.info{background:var(--bluedim);border-color:var(--blue)}
+.alert-box.info .alert-title{color:var(--blue)}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.ov-sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:1.3rem;width:100%;max-width:480px;max-height:85vh;overflow-y:auto}
+.day-row{display:flex;align-items:center;gap:.7rem;padding:.6rem 0;border-bottom:1px solid var(--border);cursor:pointer}
+.day-row:last-child{border-bottom:none}
+.day-row.today{background:rgba(232,98,26,.06);margin:0 -.5rem;padding:.6rem .5rem;border-radius:8px}
+.day-date{width:42px;flex-shrink:0;text-align:center}
+.day-date .dd-dow{display:block;font-family:var(--font-cond);font-size:.6rem;color:var(--gray);letter-spacing:.06em;text-transform:uppercase}
+.day-date .dd-num{display:block;font-family:var(--font-display);font-size:1.1rem;color:#fff}
+.day-muscles{flex:1;font-size:.78rem;color:var(--text);font-family:var(--font-body);line-height:1.3}
+.day-muscles.rest{color:var(--gray);font-style:italic}
+.day-status{font-size:1.05rem;flex-shrink:0;width:22px;text-align:center}
+.plan-block{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:.9rem;margin-bottom:.8rem}
+.plan-block-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.plan-block-hdr .pm-name{font-family:var(--font-cond);font-weight:800;font-size:.95rem;text-transform:uppercase;letter-spacing:.04em;color:#fff}
+.plan-ex{font-size:.85rem;color:var(--gray);margin-bottom:.15rem}
+.link-btn{background:none;border:none;color:var(--blue);font-family:var(--font-cond);font-size:.78rem;font-weight:700;cursor:pointer;text-decoration:underline;padding:0}
+.dias-line{font-size:.8rem;color:var(--gray);margin-bottom:.8rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+</style>
+</head>
+<body>
+
+<div class="proto-banner">PROTOTIPO — Mi Agenda de Entrenamiento (datos guardados solo en este navegador)</div>
+
+<!-- HOME -->
+<div class="screen on" id="screenHome">
+  <div class="body-pad" style="padding-top:2.5rem">
+    <h1 class="title">Mi Agenda de<br>Entrenamiento</h1>
+    <p class="sub">El sistema arma tu semana automáticamente y te avisa si te falta algo.</p>
+    <div class="tile-grid">
+      <div class="tile" onclick="goDashboard()"><span class="ic">📊</span>Ir al Dashboard</div>
+      <div class="tile" onclick="goScreen('screenConfig')"><span class="ic">⚙️</span>Configuración</div>
+      <div class="tile" onclick="goScreen('screenNutricion')"><span class="ic">🍽️</span>Nutrición</div>
+      <div class="tile" onclick="resetPrototipo()"><span class="ic">↺</span>Reset prototipo</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div class="screen" id="screenConfig">
+  <div class="hdr"><button class="btn-back" onclick="goScreen('screenHome')">← Volver</button><h2>Configuración</h2><div class="spacer34"></div></div>
+  <div class="body-pad">
+    <label>Nivel de experiencia</label>
+    <div class="chip-row" id="chipNivel">
+      <div class="chip" data-v="principiante" onclick="selectChip('chipNivel',this)">Principiante</div>
+      <div class="chip" data-v="intermedio" onclick="selectChip('chipNivel',this)">Intermedio</div>
+      <div class="chip" data-v="avanzado" onclick="selectChip('chipNivel',this)">Avanzado</div>
+    </div>
+
+    <label>Sexo</label>
+    <div class="chip-row" id="chipSexo">
+      <div class="chip" data-v="M" onclick="selectChip('chipSexo',this)">Masculino</div>
+      <div class="chip" data-v="F" onclick="selectChip('chipSexo',this)">Femenino</div>
+    </div>
+
+    <label>Altura (cm)</label>
+    <input type="number" id="inAltura" placeholder="175">
+
+    <label>Peso actual (kg)</label>
+    <input type="number" id="inPeso" placeholder="78.5" step="0.1">
+
+    <label>% Grasa corporal (opcional)</label>
+    <input type="number" id="inGrasa" placeholder="18" step="0.1">
+
+    <p style="font-size:.78rem;color:var(--gray);margin-top:1.1rem">Los días de entrenamiento no hace falta elegirlos ahora: el sistema los infiere solo de tu historial (o usa un default según tu nivel). Los podés ajustar después desde el Dashboard.</p>
+
+    <button class="btn btn-primary" onclick="guardarPerfil()">Guardar y generar mi agenda</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="screen" id="screenDashboard">
+  <div class="hdr"><button class="btn-back" onclick="goScreen('screenHome')">← Volver</button><h2>Dashboard</h2><div class="spacer34"></div></div>
+  <div class="body-pad">
+
+    <div class="card">
+      <div class="block-card">
+        <div>
+          <div class="block-type" id="dashBlockType">—</div>
+          <div class="block-meta" id="dashBlockMeta">—</div>
+        </div>
+        <span class="chip-tag" id="dashBlockTag">—</span>
+      </div>
+      <div class="consejo" id="dashConsejo"></div>
+    </div>
+
+    <div id="avisosCont"></div>
+
+    <div class="card">
+      <div class="dias-line">
+        <span id="diasLineText">Tus días: —</span>
+        <button class="link-btn" onclick="abrirEditarDias()">Editar</button>
+      </div>
+      <div id="dashCalendario"></div>
+    </div>
+
+    <div class="card">
+      <div id="dashMuscles"></div>
+      <p style="font-size:.75rem;color:var(--gray);margin-top:.3rem" id="dashEmptyMsg"></p>
+    </div>
+
+    <button class="btn btn-primary" onclick="irAPlanDia(todayISO())">Ver plan de hoy</button>
+    <button class="btn btn-secondary" onclick="goScreen('screenNutricion')">Ver nutrición</button>
+  </div>
+</div>
+
+<!-- PLAN DEL DÍA -->
+<div class="screen" id="screenPlanDia">
+  <div class="hdr"><button class="btn-back" onclick="goScreen('screenDashboard')">← Volver</button><h2 id="planDiaTitulo">Plan del día</h2><div class="spacer34"></div></div>
+  <div class="body-pad">
+    <div id="planDiaCont"></div>
+    <button class="btn btn-secondary" onclick="goScreen('screenExtra'); initExtra()">+ Serie extra (no planificada)</button>
+  </div>
+</div>
+
+<!-- SERIE EXTRA -->
+<div class="screen" id="screenExtra">
+  <div class="hdr"><button class="btn-back" onclick="goScreen('screenPlanDia')">← Volver</button><h2>Serie Extra</h2><div class="spacer34"></div></div>
+  <div class="body-pad">
+    <label>Músculo</label>
+    <div class="chip-row" id="chipMusculoExtra"></div>
+
+    <label>Ejercicio (opcional)</label>
+    <select id="inEjercicioExtra"><option value="">— Seleccionar —</option></select>
+
+    <label>Series a registrar</label>
+    <div class="stepper">
+      <button onclick="stepSeriesExtra(-1)">−</button>
+      <div class="val" id="stepValExtra">3</div>
+      <button onclick="stepSeriesExtra(1)">+</button>
+    </div>
+
+    <button class="btn btn-primary" onclick="intentarGuardarExtra()">Guardar</button>
+    <div id="alertBoxExtra"></div>
+  </div>
+</div>
+
+<!-- NUTRICION -->
+<div class="screen" id="screenNutricion">
+  <div class="hdr"><button class="btn-back" onclick="goScreen('screenHome')">← Volver</button><h2>Nutrición</h2><div class="spacer34"></div></div>
+  <div class="body-pad">
+    <div class="card" id="nutriCard"></div>
+
+    <label>Actualizar peso (kg)</label>
+    <input type="number" id="inPesoUpdate" step="0.1">
+    <label>Actualizar % grasa (opcional)</label>
+    <input type="number" id="inGrasaUpdate" step="0.1">
+    <button class="btn btn-primary" onclick="actualizarPeso()">Guardar y recalcular</button>
+  </div>
+</div>
+
+<!-- CONFIRM SHEET (10 series alert) -->
+<div class="ov" id="ovConfirm">
+  <div class="ov-sheet">
+    <p style="font-size:.9rem;line-height:1.5;margin-bottom:1rem" id="ovConfirmText"></p>
+    <button class="btn btn-primary" onclick="confirmarGuardarIgual()">Guardar de todas formas</button>
+    <button class="btn btn-secondary" onclick="closeOv()">Cancelar, lo reparto en otro día</button>
+  </div>
+</div>
+
+<!-- EDITAR DIAS SHEET -->
+<div class="ov" id="ovDias">
+  <div class="ov-sheet">
+    <label style="margin-top:0">Días de entrenamiento</label>
+    <div class="chip-row" style="margin-bottom:.6rem">
+      <div class="chip" id="chipDiaAuto" onclick="toggleDiaAuto()">Auto</div>
+    </div>
+    <div class="chip-row" id="chipDias" style="flex-wrap:wrap"></div>
+    <p style="font-size:.75rem;color:var(--gray);margin-top:.7rem">Auto = el sistema infiere tus días del historial (o usa un default por nivel). Elegí días manualmente para forzar tu propio calendario.</p>
+    <button class="btn btn-primary" onclick="guardarDias()">Guardar y regenerar agenda</button>
+  </div>
+</div>
+
+<script>
+// ═══ UTIL ═══
+function uid(){
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c=>{
+    const r = Math.random()*16|0, v = c==='x' ? r : (r&0x3|0x8);
+    return v.toString(16);
+  });
+}
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function daysBetween(a,b){ return Math.floor((new Date(b)-new Date(a))/86400000); }
+function isoWeekRange(d = new Date()){
+  const day = (d.getDay()+6)%7; // lunes=0
+  const monday = new Date(d); monday.setDate(d.getDate()-day);
+  const sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
+  return [monday.toISOString().slice(0,10), sunday.toISOString().slice(0,10)];
+}
+
+// ═══ CATÁLOGO Y PLANTILLAS ═══
+const CATALOGO = {
+  'Pecho': ['Press plano', 'Press inclinado', 'Poleas', 'Fondos', 'Máquina convergente'],
+  'Espalda': ['Remo', 'Jalón al pecho', 'Dominadas', 'Remo en polea'],
+  'Hombro': ['Press militar', 'Elevaciones laterales', 'Pájaros'],
+  'Bíceps': ['Curl barra', 'Curl mancuerna', 'Curl polea'],
+  'Tríceps': ['Press francés', 'Extensión en polea', 'Fondos en banco'],
+  'Cuádriceps': ['Sentadilla hack', 'Sentadilla tradicional', 'Prensa', 'Extensiones'],
+  'Isquios': ['Peso muerto rumano', 'Curl femoral', 'Buenos días'],
+  'Glúteos': ['Hip thrust', 'Patada de glúteo', 'Sentadilla sumo'],
+  'Gemelos': ['Elevación de talones de pie', 'Elevación de talones sentado'],
+  'Core': ['Plancha', 'Crunch en polea', 'Elevación de piernas']
+};
+const MUSCULOS = Object.keys(CATALOGO);
+const WEEKDAY_LABELS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const WEEKDAY_SHORT = ['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];
+
+// Splits científicos simplificados por cantidad de días/semana (Push/Pull/Legs, Upper/Lower)
+const TEMPLATES = {
+  1: [ MUSCULOS ],
+  2: [ ['Cuádriceps','Isquios','Glúteos','Gemelos','Core'], ['Pecho','Espalda','Hombro','Bíceps','Tríceps'] ],
+  3: [ ['Pecho','Hombro','Tríceps'], ['Espalda','Bíceps','Core'], ['Cuádriceps','Isquios','Glúteos','Gemelos'] ],
+  4: [ ['Pecho','Espalda','Hombro'], ['Cuádriceps','Isquios','Glúteos','Gemelos'], ['Pecho','Espalda','Bíceps','Tríceps'], ['Cuádriceps','Isquios','Glúteos','Core'] ],
+  5: [ ['Pecho','Hombro','Tríceps'], ['Espalda','Bíceps'], ['Cuádriceps','Isquios','Glúteos','Gemelos'], ['Pecho','Espalda','Hombro'], ['Isquios','Glúteos','Core'] ],
+  6: [ ['Pecho','Hombro','Tríceps'], ['Espalda','Bíceps'], ['Cuádriceps','Isquios','Glúteos','Gemelos'], ['Pecho','Hombro','Tríceps'], ['Espalda','Bíceps'], ['Cuádriceps','Isquios','Glúteos','Core'] ]
+};
+function plantillaPara(n){
+  const t = TEMPLATES[Math.min(6,Math.max(1,n))];
+  const res = [];
+  for(let i=0;i<n;i++) res.push(t[i % t.length]);
+  return res;
+}
+const CONSEJOS = {
+  volumen: 'Sesiones más largas. Quedate a 2-3 repeticiones del fallo (RIR 2-3) — priorizá sumar series sin perder técnica.',
+  intensidad: 'Sesiones cortas (~20 min). Llevá cada serie al fallo muscular real — menos series, más esfuerzo por serie.',
+  deload: 'Semana de descarga: la mitad de tus series habituales y sin llegar al fallo. Es para recuperar antes del próximo bloque.'
+};
+
+// ═══ ESTADO (localStorage) ═══
+const LS_KEY = 'agenda_proto_state';
+function loadState(){
+  const raw = localStorage.getItem(LS_KEY);
+  return raw ? JSON.parse(raw) : { perfil: null, metricas: [], bloques: [], logs: [], diasManual: null, agenda: null };
+}
+function saveState(s){ localStorage.setItem(LS_KEY, JSON.stringify(s)); }
+let state = loadState();
+
+function resetPrototipo(){
+  if(!confirm('¿Borrar todos los datos del prototipo?')) return;
+  localStorage.removeItem(LS_KEY);
+  state = loadState();
+  goScreen('screenHome');
+}
+
+// ═══ NAVEGACIÓN ═══
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  if(id === 'screenNutricion') renderNutricion();
+}
+function goDashboard(){
+  if(!state.perfil){ goScreen('screenConfig'); return; }
+  ensureAgenda();
+  renderDashboard();
+  goScreen('screenDashboard');
+}
+function selectChip(groupId, el){
+  document.getElementById(groupId).querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+// ═══ CONFIGURACIÓN ═══
+function guardarPerfil(){
+  const nivel = document.querySelector('#chipNivel .chip.sel')?.dataset.v;
+  const sexo = document.querySelector('#chipSexo .chip.sel')?.dataset.v;
+  const altura = parseFloat(document.getElementById('inAltura').value);
+  const peso = parseFloat(document.getElementById('inPeso').value);
+  const grasa = document.getElementById('inGrasa').value ? parseFloat(document.getElementById('inGrasa').value) : null;
+
+  if(!nivel || !sexo || !peso){ alert('Completá nivel, sexo y peso.'); return; }
+
+  state.perfil = { nivel, sexo, altura_cm: altura || null };
+  state.metricas.push({ fecha: todayISO(), peso_kg: peso, grasa_pct: grasa });
+  saveState(state);
+  goDashboard();
+}
+
+// ═══ BLOQUES (periodización) ═══
+function crearBloque(tipo, semanas){
+  const cfg = {
+    volumen:    { series_min:12, series_max:16, al_fallo:false },
+    intensidad: { series_min:5,  series_max:8,  al_fallo:true },
+  };
+  let series_min, series_max, al_fallo;
+  if(tipo === 'deload'){
+    const ultimo = [...state.bloques].reverse().find(b=>b.tipo!=='deload');
+    const base = ultimo ? cfg[ultimo.tipo] : cfg.volumen;
+    series_min = Math.round(base.series_min*0.5);
+    series_max = Math.round(base.series_max*0.5);
+    al_fallo = false;
+  } else {
+    ({series_min, series_max, al_fallo} = cfg[tipo]);
+  }
+  const bloque = { id: uid(), tipo, semana_inicio: todayISO(), semanas, series_min, series_max, al_fallo, activo:true };
+  state.bloques.forEach(b=>b.activo=false);
+  state.bloques.push(bloque);
+  saveState(state);
+  return bloque;
+}
+function siguienteTipo(bloqueQueTermina){
+  if(bloqueQueTermina.tipo === 'deload'){
+    const previo = [...state.bloques].reverse().find(b=>b.tipo!=='deload' && b.id!==bloqueQueTermina.id);
+    return (previo && previo.tipo==='volumen') ? 'intensidad' : 'volumen';
+  }
+  return 'deload';
+}
+function ensureBlock(){
+  let activo = state.bloques.find(b=>b.activo);
+  if(!activo){ crearBloque('volumen', 10); return; }
+  const semanasTranscurridas = daysBetween(activo.semana_inicio, todayISO()) / 7;
+  if(semanasTranscurridas >= activo.semanas){
+    const proximoTipo = siguienteTipo(activo);
+    crearBloque(proximoTipo, proximoTipo==='deload' ? 1 : 10);
+  }
+}
+function bloqueActivo(){ return state.bloques.find(b=>b.activo); }
+
+// ═══ DÍAS DE ENTRENO (inferencia automática + override) ═══
+function inferirDiasDesdeHistorial(){
+  const conteo = {};
+  const [monActual] = isoWeekRange();
+  state.logs.forEach(l=>{
+    const d = new Date(l.fecha+'T00:00:00');
+    const wd = (d.getDay()+6)%7;
+    const [mon] = isoWeekRange(d);
+    if(mon === monActual) return; // ignorar semana en curso
+    conteo[wd] = conteo[wd] || new Set();
+    conteo[wd].add(mon);
+  });
+  const dias = Object.keys(conteo).map(Number).filter(wd => conteo[wd].size >= 1).sort((a,b)=>a-b);
+  return dias.length ? dias : null;
+}
+function diasPorDefecto(){
+  const cfg = { principiante:[0,2,4], intermedio:[0,1,3,4], avanzado:[0,1,2,4,5] };
+  return cfg[state.perfil?.nivel] || [0,2,4];
+}
+function diasSeleccionados(){
+  if(state.diasManual && state.diasManual.length) return [...state.diasManual].sort((a,b)=>a-b);
+  return inferirDiasDesdeHistorial() || diasPorDefecto();
+}
+
+// ═══ GENERACIÓN AUTOMÁTICA DE AGENDA SEMANAL ═══
+function generarAgendaSemana(){
+  const b = bloqueActivo();
+  const dias = diasSeleccionados();
+  const plantilla = plantillaPara(dias.length);
+  const [monday] = isoWeekRange();
+  const freq = {};
+  plantilla.forEach(grupo => grupo.forEach(m => freq[m] = (freq[m]||0)+1));
+  const metaSerie = Math.round((b.series_min + b.series_max) / 2);
+  const usoMusculo = {};
+  const byDate = {};
+  dias.forEach((wd, i)=>{
+    const d = new Date(monday+'T00:00:00'); d.setDate(d.getDate()+wd);
+    const fecha = d.toISOString().slice(0,10);
+    const grupo = plantilla[i];
+    const musculos = grupo.map(m=>{
+      const seriesSesion = Math.max(1, Math.min(10, Math.round(metaSerie / freq[m])));
+      const offset = usoMusculo[m] || 0;
+      usoMusculo[m] = offset + 1;
+      const cat = CATALOGO[m];
+      const ejercicios = [];
+      if(seriesSesion <= 4 || cat.length < 2){
+        ejercicios.push({ nombre: cat[offset % cat.length], series: seriesSesion });
+      } else {
+        const mitad1 = Math.ceil(seriesSesion/2), mitad2 = seriesSesion - mitad1;
+        ejercicios.push({ nombre: cat[(offset*2) % cat.length], series: mitad1 });
+        ejercicios.push({ nombre: cat[(offset*2+1) % cat.length], series: mitad2 });
+      }
+      return { musculo: m, ejercicios, totalSeries: seriesSesion };
+    });
+    byDate[fecha] = { weekday: wd, musculos };
+  });
+  return { weekStart: monday, blockId: b.id, dias: [...dias], byDate };
+}
+function ensureAgenda(){
+  ensureBlock();
+  const b = bloqueActivo();
+  const dias = diasSeleccionados();
+  const [monday] = isoWeekRange();
+  const agenda = state.agenda;
+  const diasIguales = agenda && agenda.dias.length===dias.length && agenda.dias.every((d,i)=>d===dias[i]);
+  if(!agenda || agenda.weekStart !== monday || agenda.blockId !== b.id || !diasIguales){
+    state.agenda = generarAgendaSemana();
+    saveState(state);
+  }
+}
+
+// ═══ EDITAR DÍAS (override manual) ═══
+let diasTempSeleccion = [];
+function abrirEditarDias(){
+  diasTempSeleccion = state.diasManual ? [...state.diasManual] : [];
+  renderChipsDias();
+  document.getElementById('ovDias').classList.add('on');
+}
+function renderChipsDias(){
+  const auto = diasTempSeleccion.length === 0;
+  document.getElementById('chipDiaAuto').className = 'chip' + (auto ? ' sel' : '');
+  const cont = document.getElementById('chipDias');
+  cont.innerHTML = '';
+  WEEKDAY_SHORT.forEach((lbl, wd)=>{
+    const sel = diasTempSeleccion.includes(wd);
+    cont.innerHTML += `<div class="chip${sel?' sel':''}" data-wd="${wd}" onclick="toggleDia(${wd})">${lbl}</div>`;
+  });
+}
+function toggleDiaAuto(){ diasTempSeleccion = []; renderChipsDias(); }
+function toggleDia(wd){
+  const idx = diasTempSeleccion.indexOf(wd);
+  if(idx>=0) diasTempSeleccion.splice(idx,1); else diasTempSeleccion.push(wd);
+  renderChipsDias();
+}
+function guardarDias(){
+  state.diasManual = diasTempSeleccion.length ? [...diasTempSeleccion].sort((a,b)=>a-b) : null;
+  saveState(state);
+  document.getElementById('ovDias').classList.remove('on');
+  ensureAgenda();
+  renderDashboard();
+}
+
+// ═══ DASHBOARD ═══
+function seriesPorMusculoSemana(){
+  const [lunes, domingo] = isoWeekRange();
+  const totals = {};
+  state.logs.forEach(l=>{
+    if(l.fecha >= lunes && l.fecha <= domingo){
+      totals[l.musculo] = (totals[l.musculo]||0) + l.series;
+    }
+  });
+  return totals;
+}
+function estadoDia(fecha, plan){
+  if(!plan) return 'descanso';
+  const hoy = todayISO();
+  const cumplido = plan.musculos.every(pm=>{
+    const hecho = state.logs.filter(l=>l.fecha===fecha && l.musculo===pm.musculo).reduce((s,l)=>s+l.series,0);
+    return hecho >= pm.totalSeries;
+  });
+  if(cumplido) return 'hecho';
+  if(fecha < hoy) return 'perdido';
+  if(fecha === hoy) return 'hoy';
+  return 'programado';
+}
+function generarAvisos(){
+  const avisos = [];
+  const b = bloqueActivo();
+  const hoy = todayISO();
+  const agenda = state.agenda;
+
+  const planHoy = agenda.byDate[hoy];
+  if(planHoy && estadoDia(hoy, planHoy) === 'hoy'){
+    avisos.push({tipo:'info', msg:`Hoy te toca: ${planHoy.musculos.map(m=>m.musculo).join(', ')}. Todavía no lo marcaste como hecho.`});
+  }
+
+  Object.keys(agenda.byDate).filter(f=>f<hoy).forEach(f=>{
+    const plan = agenda.byDate[f];
+    if(estadoDia(f, plan) === 'perdido'){
+      const pendientes = plan.musculos.filter(pm=>{
+        const hecho = state.logs.filter(l=>l.fecha===f && l.musculo===pm.musculo).reduce((s,l)=>s+l.series,0);
+        return hecho < pm.totalSeries;
+      });
+      if(pendientes.length){
+        avisos.push({tipo:'warn', msg:`Te salteaste el ${WEEKDAY_LABELS[plan.weekday]} (${f}): ${pendientes.map(p=>p.musculo).join(', ')}. Sumalo a otro día de esta semana para no perder volumen.`});
+      }
+    }
+  });
+
+  const totals = seriesPorMusculoSemana();
+  const diasFuturosConMusculo = {};
+  Object.entries(agenda.byDate).forEach(([f,plan])=>{
+    if(f>=hoy) plan.musculos.forEach(pm=> diasFuturosConMusculo[pm.musculo] = (diasFuturosConMusculo[pm.musculo]||0)+1);
+  });
+  MUSCULOS.forEach(m=>{
+    const hecho = totals[m]||0;
+    if(hecho > 0 && hecho < b.series_min && !diasFuturosConMusculo[m]){
+      avisos.push({tipo:'warn', msg:`Vas atrasado con ${m}: llevás ${hecho}/${b.series_min}-${b.series_max} y no quedan días programados esta semana.`});
+    }
+  });
+  return avisos;
+}
+
+function renderDashboard(){
+  const b = bloqueActivo();
+  const tagClass = { volumen:'tag-volumen', intensidad:'tag-intensidad', deload:'tag-deload' };
+  const label = { volumen:'MÉTODO VOLUMEN', intensidad:'MÉTODO INTENSIDAD', deload:'SEMANA DE DESCARGA' };
+  document.getElementById('dashBlockType').textContent = label[b.tipo];
+  const semanaActual = Math.min(b.semanas, Math.floor(daysBetween(b.semana_inicio, todayISO())/7) + 1);
+  document.getElementById('dashBlockMeta').textContent =
+    `Semana ${semanaActual} de ${b.semanas} · Meta: ${b.series_min}-${b.series_max} series/músculo` +
+    (b.al_fallo ? ' · al fallo' : ' · RIR 2-3');
+  const tagEl = document.getElementById('dashBlockTag');
+  tagEl.textContent = b.tipo.toUpperCase();
+  tagEl.className = 'chip-tag ' + tagClass[b.tipo];
+  document.getElementById('dashConsejo').textContent = CONSEJOS[b.tipo];
+
+  // avisos
+  const avisos = generarAvisos();
+  const avisosCont = document.getElementById('avisosCont');
+  avisosCont.innerHTML = avisos.map(a=>`
+    <div class="alert-box${a.tipo==='info'?' info':''}">
+      <div class="alert-title">${a.tipo==='info' ? 'Hoy' : 'Atención'}</div>
+      <p>${a.msg}</p>
+    </div>`).join('');
+
+  // días + calendario
+  const dias = diasSeleccionados();
+  document.getElementById('diasLineText').textContent =
+    `Tus días: ${dias.map(d=>WEEKDAY_LABELS[d]).join(', ')}` + (state.diasManual ? '' : ' (auto)');
+  const iconos = { hecho:'✅', perdido:'⚠️', hoy:'🔵', programado:'⏳', descanso:'' };
+  const cal = document.getElementById('dashCalendario');
+  const [monday] = isoWeekRange();
+  cal.innerHTML = '';
+  for(let wd=0; wd<7; wd++){
+    const d = new Date(monday+'T00:00:00'); d.setDate(d.getDate()+wd);
+    const fecha = d.toISOString().slice(0,10);
+    const plan = state.agenda.byDate[fecha];
+    const estado = estadoDia(fecha, plan);
+    const esHoy = fecha === todayISO();
+    const musculosTxt = plan ? plan.musculos.map(m=>m.musculo).join(', ') : 'Descanso';
+    cal.innerHTML += `
+      <div class="day-row${esHoy?' today':''}" onclick="irAPlanDia('${fecha}')">
+        <div class="day-date"><span class="dd-dow">${WEEKDAY_SHORT[wd]}</span><span class="dd-num">${d.getDate()}</span></div>
+        <div class="day-muscles${plan?'':' rest'}">${musculosTxt}</div>
+        <div class="day-status">${iconos[estado]}</div>
+      </div>`;
+  }
+
+  // barras semanales
+  const totals = seriesPorMusculoSemana();
+  const musculosConDatos = Object.keys(totals);
+  const cont = document.getElementById('dashMuscles');
+  cont.innerHTML = '';
+  if(musculosConDatos.length === 0){
+    document.getElementById('dashEmptyMsg').textContent = 'Todavía no registraste series esta semana.';
+  } else {
+    document.getElementById('dashEmptyMsg').textContent = '';
+    musculosConDatos.sort().forEach(m=>{
+      const hechas = totals[m];
+      const pct = Math.min(100, (hechas / b.series_max) * 100);
+      let color = 'var(--blue)';
+      if(hechas > b.series_max) color = 'var(--red2)';
+      else if(hechas >= b.series_min) color = 'var(--green)';
+      cont.innerHTML += `
+        <div class="muscle-row">
+          <div class="muscle-row-top"><span class="m-name">${m}</span><span class="m-count">${hechas} / ${b.series_min}-${b.series_max}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+        </div>`;
+    });
+  }
+}
+
+// ═══ PLAN DEL DÍA ═══
+let currentPlanFecha = null;
+function irAPlanDia(fecha){
+  currentPlanFecha = fecha;
+  renderPlanDia();
+  goScreen('screenPlanDia');
+}
+function renderPlanDia(){
+  const plan = state.agenda.byDate[currentPlanFecha];
+  const d = new Date(currentPlanFecha+'T00:00:00');
+  document.getElementById('planDiaTitulo').textContent = `${WEEKDAY_LABELS[(d.getDay()+6)%7]} ${d.getDate()}`;
+  const cont = document.getElementById('planDiaCont');
+  if(!plan){
+    cont.innerHTML = `<p style="color:var(--gray);font-size:.88rem">Día de descanso — no tenés músculos programados. Si querés sumar algo, usá "Serie extra".</p>`;
+    return;
+  }
+  cont.innerHTML = plan.musculos.map((pm, idx)=>{
+    const hecho = state.logs.filter(l=>l.fecha===currentPlanFecha && l.musculo===pm.musculo).reduce((s,l)=>s+l.series,0);
+    const completo = hecho >= pm.totalSeries;
+    return `
+      <div class="plan-block">
+        <div class="plan-block-hdr">
+          <span class="pm-name">${pm.musculo}</span>
+          <span class="chip-tag ${completo?'tag-volumen':''}" style="${completo?'':'background:var(--surface2);color:var(--gray)'}">${completo?'HECHO':'PENDIENTE'}</span>
+        </div>
+        ${pm.ejercicios.map(e=>`<div class="plan-ex">${e.nombre} — ${e.series} series</div>`).join('')}
+        <button class="btn ${completo?'btn-secondary':'btn-primary'} btn-sm" ${completo?'disabled':''} onclick="marcarMusculoHecho(${idx})">${completo?'✓ Marcado':'Marcar hecho'}</button>
+      </div>`;
+  }).join('');
+}
+function marcarMusculoHecho(idx){
+  const plan = state.agenda.byDate[currentPlanFecha];
+  const pm = plan.musculos[idx];
+  const hecho = state.logs.filter(l=>l.fecha===currentPlanFecha && l.musculo===pm.musculo).reduce((s,l)=>s+l.series,0);
+  if(hecho >= pm.totalSeries) return;
+  pm.ejercicios.forEach(e=>{
+    state.logs.push({ id: uid(), fecha: currentPlanFecha, musculo: pm.musculo, ejercicio: e.nombre, series: e.series, planificado: true });
+  });
+  saveState(state);
+  renderPlanDia();
+}
+
+// ═══ SERIE EXTRA ═══
+let extraMusculo = null;
+let extraSeries = 3;
+function initExtra(){
+  extraMusculo = null;
+  extraSeries = 3;
+  document.getElementById('stepValExtra').textContent = extraSeries;
+  document.getElementById('alertBoxExtra').innerHTML = '';
+  const cont = document.getElementById('chipMusculoExtra');
+  cont.innerHTML = '';
+  MUSCULOS.forEach(m=>{
+    cont.innerHTML += `<div class="chip" data-v="${m}" onclick="selectMusculoExtra(this)">${m}</div>`;
+  });
+}
+function selectMusculoExtra(el){
+  document.querySelectorAll('#chipMusculoExtra .chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  extraMusculo = el.dataset.v;
+  const sel = document.getElementById('inEjercicioExtra');
+  sel.innerHTML = '<option value="">— Seleccionar —</option>' + CATALOGO[extraMusculo].map(e=>`<option>${e}</option>`).join('');
+}
+function stepSeriesExtra(delta){
+  extraSeries = Math.max(1, extraSeries + delta);
+  document.getElementById('stepValExtra').textContent = extraSeries;
+}
+function seriesHoyMusculo(musculo, fecha){
+  return state.logs.filter(l=>l.musculo===musculo && l.fecha===fecha).reduce((s,l)=>s+l.series,0);
+}
+function intentarGuardarExtra(){
+  if(!extraMusculo){ alert('Elegí un músculo.'); return; }
+  const yaHechas = seriesHoyMusculo(extraMusculo, currentPlanFecha);
+  const total = yaHechas + extraSeries;
+  if(total > 10){
+    const excedente = total - 10;
+    document.getElementById('ovConfirmText').textContent =
+      `Ya llevás ${yaHechas} series de ${extraMusculo} ese día. Sumar ${extraSeries} más ` +
+      `te mete en rendimiento decreciente. Sugerencia: hacé ${Math.max(0,10-yaHechas)} y ` +
+      `las ${excedente} restantes en otro día de la semana — más frecuencia acelera resultados ~30%.`;
+    document.getElementById('ovConfirm').classList.add('on');
+    return;
+  }
+  guardarExtra();
+}
+function confirmarGuardarIgual(){ closeOv(); guardarExtra(); }
+function closeOv(){ document.getElementById('ovConfirm').classList.remove('on'); }
+function guardarExtra(){
+  state.logs.push({ id: uid(), fecha: currentPlanFecha, musculo: extraMusculo, ejercicio: document.getElementById('inEjercicioExtra').value || null, series: extraSeries, planificado:false });
+  saveState(state);
+  goScreen('screenPlanDia');
+  renderPlanDia();
+}
+
+// ═══ NUTRICIÓN ═══
+function ultimaMetrica(){ return state.metricas[state.metricas.length-1]; }
+function calcularMetaNutricional(perfil, metrica){
+  const { nivel, sexo } = perfil;
+  const { peso_kg, grasa_pct } = metrica;
+  const umbralGrasa = sexo === 'M' ? 20 : 30;
+  const proteina_g = Math.round(peso_kg * 1.6);
+  if(grasa_pct != null && grasa_pct > umbralGrasa){
+    return { modo:'recomposicion', kcal_ajuste:[-500,-250], meta_texto:`Perder ~${(peso_kg*0.005).toFixed(2)} kg/semana`, proteina_g };
+  }
+  const tabla = {
+    principiante: { kcal_ajuste:[250,500], pct:0.02 },
+    intermedio:   { kcal_ajuste:[250,350], pct:0.01 },
+    avanzado:     { kcal_ajuste:[100,250], pct:0.005 },
+  };
+  const cfg = tabla[nivel];
+  return { modo:'superavit', kcal_ajuste:cfg.kcal_ajuste, meta_texto:`Ganar ~${(cfg.pct*peso_kg).toFixed(2)} kg/mes`, proteina_g };
+}
+function renderNutricion(){
+  const cont = document.getElementById('nutriCard');
+  if(!state.perfil || !ultimaMetrica()){
+    cont.innerHTML = `<p style="color:var(--gray);font-size:.88rem">Completá la configuración inicial primero.</p>`;
+    document.getElementById('inPesoUpdate').value='';
+    document.getElementById('inGrasaUpdate').value='';
+    return;
+  }
+  const m = ultimaMetrica();
+  const r = calcularMetaNutricional(state.perfil, m);
+  const modoLabel = r.modo === 'recomposicion' ? 'Recomposición corporal' : 'Superávit calórico';
+  cont.innerHTML = `
+    <div class="nutri-card"><span class="nutri-label">Modo</span><span class="nutri-val" style="font-size:1.05rem">${modoLabel}</span></div>
+    <div class="nutri-card"><span class="nutri-label">Ajuste calórico</span><span class="nutri-val">${r.kcal_ajuste[0]>0?'+':''}${r.kcal_ajuste[0]} a ${r.kcal_ajuste[1]>0?'+':''}${r.kcal_ajuste[1]} kcal</span></div>
+    <div class="nutri-card"><span class="nutri-label">Proteína objetivo</span><span class="nutri-val">${r.proteina_g} g/día</span></div>
+    <div class="nutri-card"><span class="nutri-label">Meta de peso</span><span class="nutri-val" style="font-size:1.05rem">${r.meta_texto}</span></div>
+    <div class="nutri-card"><span class="nutri-label">Peso actual (${m.fecha})</span><span class="nutri-val">${m.peso_kg} kg</span></div>
+  `;
+  document.getElementById('inPesoUpdate').value = m.peso_kg;
+  document.getElementById('inGrasaUpdate').value = m.grasa_pct ?? '';
+}
+function actualizarPeso(){
+  const peso = parseFloat(document.getElementById('inPesoUpdate').value);
+  const grasa = document.getElementById('inGrasaUpdate').value ? parseFloat(document.getElementById('inGrasaUpdate').value) : null;
+  if(!peso){ alert('Ingresá un peso válido.'); return; }
+  state.metricas.push({ fecha: todayISO(), peso_kg: peso, grasa_pct: grasa });
+  saveState(state);
+  renderNutricion();
+}
+</script>
+</body>
+</html>
