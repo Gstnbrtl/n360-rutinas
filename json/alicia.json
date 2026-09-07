@@ -1,0 +1,124 @@
+{
+  "alumno": "Alicia",
+  "objetivo": "Recuperación funcional y fuerza adaptada – 74 años. Post cirugía de cadera (fractura, enero 2026), columna operada, artrosis y artritis reumatoidea con limitación en las manos. Prioridad: movilidad articular y trabajo con bandas, más fuerza segura en máquinas y tobilleras (agarre adaptado). Sin carga axial de columna, sin ejercicios en el suelo, sin presión intraabdominal. Precauciones de cadera: sin flexión profunda (no pasar 90°), sin aducción ni rotación interna forzada. Técnica y rango controlado por sobre la carga. 3 días semanales.",
+  "days": [
+    {
+      "title": "Día 1 – Movilidad + Tren Inferior (cadera segura)",
+      "warmup": [
+        {"e": "Movilidad de cadera con banda", "s": "2", "r": "10 c/l", "d": "45 seg"},
+        {"e": "Activación de glúteo con banda", "s": "2", "r": "12", "d": "45 seg"},
+        {"e": "Movilidad de hombros con banda", "s": "2", "r": "10", "d": "45 seg"},
+        {"e": "Elevación de talones", "s": "2", "r": "12", "d": "45 seg"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Cuádriceps",
+          "cfg": {},
+          "exs": [
+            {"e": "Prensa", "type": "normal", "s": "3", "r": "12", "d": "90", "i": "rango parcial y controlado, sin pasar 90° de cadera"},
+            {"e": "Sillón cuádriceps", "type": "normal", "s": "3", "r": "12", "d": "75", "i": "movimiento lento, sin bloquear la rodilla"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Glúteos",
+          "cfg": {},
+          "exs": [
+            {"e": "Abducción de cadera", "type": "normal", "s": "3", "r": "12", "d": "75", "i": "clave para estabilidad de la cadera operada"},
+            {"e": "Patada de gluteo con tobillera", "type": "normal", "s": "3", "r": "10 c/l", "d": "60", "i": "tobillera, sin agarre de manos; tronco firme"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Gemelos",
+          "cfg": {},
+          "exs": [
+            {"e": "Elevación de talones", "type": "normal", "s": "3", "r": "15", "d": "60", "i": "de pie con apoyo para equilibrio"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 2 – Movilidad + Tren Superior postural (bandas)",
+      "warmup": [
+        {"e": "Movilidad de hombros con banda", "s": "2", "r": "10", "d": "45 seg"},
+        {"e": "Activación escapular con banda", "s": "2", "r": "12", "d": "45 seg"},
+        {"e": "Rotaciones de hombro con banda", "s": "2", "r": "12", "d": "45 seg"},
+        {"e": "Activación manguito rotador con banda", "s": "2", "r": "12", "d": "45 seg"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Espalda",
+          "cfg": {},
+          "exs": [
+            {"e": "Remo con banda", "type": "normal", "s": "3", "r": "12", "d": "75", "i": "banda anclada, sin apretar fuerte el agarre; escápulas atrás"},
+            {"e": "Jalon cerrado", "type": "normal", "s": "3", "r": "12", "d": "90", "i": "usar straps si molesta el agarre, columna neutra"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Hombros",
+          "cfg": {},
+          "exs": [
+            {"e": "Press hombros con banda", "type": "normal", "s": "3", "r": "12", "d": "75", "i": "sin arquear la espalda, recorrido cómodo"},
+            {"e": "Elevaciones laterales", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "mancuernas muy livianas o banda; agarre suave"},
+            {"e": "Face pull con banda", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "postural: escápulas atrás y abajo"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Core / Abdomen",
+          "cfg": {},
+          "exs": [
+            {"e": "Pallof press con polea", "type": "normal", "s": "2", "r": "10 c/l", "d": "60", "i": "anti-rotación, columna neutra, sin girar la espalda ni contener el aire"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 3 – Movilidad + Cadena posterior + Postural",
+      "warmup": [
+        {"e": "Movilidad de cadera sentada con banda", "s": "2", "r": "10 c/l", "d": "45 seg"},
+        {"e": "Activación de glúteo con banda", "s": "2", "r": "12", "d": "45 seg"},
+        {"e": "Movilidad de hombros con banda", "s": "2", "r": "10", "d": "45 seg"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Isquiotibiales",
+          "cfg": {},
+          "exs": [
+            {"e": "Sillón isquios", "type": "normal", "s": "3", "r": "12", "d": "75", "i": "movimiento lento y controlado, sin tirones"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Glúteos",
+          "cfg": {},
+          "exs": [
+            {"e": "Abducciones con banda sentada", "type": "normal", "s": "3", "r": "15", "d": "60", "i": "sentada, banda por encima de las rodillas"},
+            {"e": "Patada de gluteo banco", "type": "normal", "s": "3", "r": "10 c/l", "d": "60", "i": "apoyo en banco, sin cargar la columna; sin agarre exigente"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Espalda",
+          "cfg": {},
+          "exs": [
+            {"e": "Face pull con banda", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "trabajo postural para columna dorsal"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Bíceps",
+          "cfg": {},
+          "exs": [
+            {"e": "Curl de biceps con manc", "type": "normal", "s": "2", "r": "12", "d": "60", "i": "mancuernas livianas, agarre suave por la artritis"}
+          ]
+        }
+      ]
+    }
+  ]
+}

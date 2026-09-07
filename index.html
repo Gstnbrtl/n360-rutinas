@@ -277,7 +277,7 @@ select option{background:var(--surface);color:var(--text)}
 .tabata-cfg input{width:80px;background:var(--surface);border-color:rgba(123,58,174,.3);color:var(--tabata);text-align:center;font-weight:700}
 
 /* Exercise rows */
-.ex-col-hdr{display:grid;grid-template-columns:1.7fr 50px 80px 66px 1fr 26px 26px;gap:.3rem;padding:.3rem .9rem;background:var(--surface2)}
+.ex-col-hdr{display:grid;grid-template-columns:1.7fr 50px 80px 66px 1fr 34px 56px 26px 26px;gap:.3rem;padding:.3rem .9rem;background:var(--surface2)}
 .ex-col-hdr span{font-size:.57rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gray2);text-align:center}
 .ex-col-hdr span:first-child{text-align:left}.ex-col-hdr span:last-child{text-align:left}
 .ex-col-hdr.amrap-hdr{background:var(--amrap-dim)}
@@ -285,7 +285,8 @@ select option{background:var(--surface);color:var(--text)}
 .type-varios{background:var(--surface2);border-left:3px solid var(--gray2)}
 .ex-col-hdr.varios-hdr{background:var(--surface2)}
 
-.ex-row{display:grid;grid-template-columns:1.7fr 50px 80px 66px 1fr 26px;gap:.3rem;padding:.3rem .9rem;align-items:center;border-bottom:1px solid var(--border)}
+.ex-row{display:grid;grid-template-columns:1.7fr 50px 80px 66px 1fr 34px 56px 26px;gap:.3rem;padding:.3rem .9rem;align-items:center;border-bottom:1px solid var(--border)}
+.ex-row .rm-chk{width:auto;justify-self:center}
 .ex-row:last-child{border-bottom:none}
 .ex-row:nth-child(even){background:var(--surface2)}
 .ex-row.amrap-row:nth-child(even){background:var(--amrap-dim)}
@@ -664,7 +665,7 @@ select option{background:var(--surface);color:var(--text)}
     <div class="card-hdr"><h2>Alumno/a</h2><span class="chip chip-gray" id="clientBadge">Nuevo</span></div>
     <div class="card-body">
       <div class="grid3" style="margin-bottom:.75rem">
-        <div><label>Nombre completo</label><input type="text" id="aNombre" placeholder="Ej: María García"></div>
+        <div><label>Nombre completo</label><input type="text" id="aNombre" placeholder="Ej: María García" oninput="resolveEditorClientPRs()"></div>
         <div><label>Objetivo</label>
           <select id="aObjetivo">
             <option value="">— Seleccionar —</option>
@@ -1550,6 +1551,8 @@ const SUPA_URL = 'https://zhdkyuytpudvyhjuqqre.supabase.co';
 const SUPA_KEY = 'sb_publishable_DjDpU1FvokBk3CIUVtENVQ_R4m8UEls';
 const supa = supabase.createClient(SUPA_URL, SUPA_KEY);
 let currentUser = null;
+let clientPRs = {};   // {ejercicio_lowercase: {peso_kg, fecha}} — 1RM del cliente en edición actual
+let pendingPRs = [];  // 1RM tildados en esta sesión de edición, pendientes de guardar
 
 
 // ════════════════════════════════════
@@ -2566,11 +2569,13 @@ function addBlock(d, type='normal', focus=true){
   let exRows=`<datalist id="dl_${bid}"></datalist>`;
   for(let e=0;e<4;e++){
     exRows+=`<div class="ex-row ${rowClass[type]}">
-      <input type="text" list="dl_${bid}" id="ex_${bid}_${e}" class="ex-input" placeholder="Escribir o elegir ejercicio..." autocomplete="off">
+      <input type="text" list="dl_${bid}" id="ex_${bid}_${e}" class="ex-input" placeholder="Escribir o elegir ejercicio..." autocomplete="off" oninput="updateExPRRef(this)" onfocus="updateExPRRef(this)">
       <input class="ser" id="es_${bid}_${e}" value="${type==='normal'?'3':''}">
       <input class="ctr" id="er_${bid}_${e}" value="${type==='tabata'?'20 seg':'10'}">
       <input class="ctr" id="ed_${bid}_${e}" value="${type==='normal'?'120':''}">
       <input class="ph" id="ei_${bid}_${e}" placeholder="Indicaciones...">
+      <input type="checkbox" class="rm-chk" id="rmc_${bid}_${e}" title="Registrar 1RM" onchange="document.getElementById('rmv_${bid}_${e}').style.display=this.checked?'':'none'">
+      <input type="number" class="ctr" id="rmv_${bid}_${e}" placeholder="1RM kg" style="display:none">
       <button class="btn-savedb" title="Guardar en base de ejercicios" onclick="addToExDB('${bid}',${e})">+</button>
       <button class="btn-videodb" title="Ver video del ejercicio" onclick="openExVideo(document.getElementById('ex_${bid}_${e}').value)" tabindex="-1">&#9654;</button>
     </div>`;
@@ -2588,7 +2593,7 @@ function addBlock(d, type='normal', focus=true){
     </div>
     ${cfgHTML}
     <div class="ex-col-hdr ${hdrClass[type]}">
-      <span>Ejercicio</span><span>${serLbl[type]}</span><span>Reps/Tiempo</span><span>Desc</span><span>Indicaciones</span><span></span>
+      <span>Ejercicio</span><span>${serLbl[type]}</span><span>Reps/Tiempo</span><span>Desc</span><span>Indicaciones</span><span>1RM</span><span></span><span></span>
     </div>
     ${exRows}
   </div>`;
@@ -2770,13 +2775,18 @@ function collectBlocks(d){
     for(let e=0;e<4;e++){
       const exEl=document.getElementById(`ex_${bid}_${e}`);
       const ex=(exEl||{}).value ? (exEl.value).trim() : '';
-      if(ex)exs.push({
-        e:ex, type,
-        s:(document.getElementById(`es_${bid}_${e}`)||{}).value||'',
-        r:(document.getElementById(`er_${bid}_${e}`)||{}).value||'',
-        d:(document.getElementById(`ed_${bid}_${e}`)||{}).value||'',
-        i:(document.getElementById(`ei_${bid}_${e}`)||{}).value||''
-      });
+      if(ex){
+        exs.push({
+          e:ex, type,
+          s:(document.getElementById(`es_${bid}_${e}`)||{}).value||'',
+          r:(document.getElementById(`er_${bid}_${e}`)||{}).value||'',
+          d:(document.getElementById(`ed_${bid}_${e}`)||{}).value||'',
+          i:(document.getElementById(`ei_${bid}_${e}`)||{}).value||''
+        });
+        const rmChecked=(document.getElementById(`rmc_${bid}_${e}`)||{}).checked;
+        const rmVal=parseFloat((document.getElementById(`rmv_${bid}_${e}`)||{}).value);
+        if(rmChecked && rmVal>0) pendingPRs.push({ejercicio:ex, peso_kg:rmVal});
+      }
     }
     blocks.push({type,muscle,cfg,exs});
   });
@@ -2784,6 +2794,7 @@ function collectBlocks(d){
 }
 
 function collect(){
+  pendingPRs=[];
   const alumno=document.getElementById('aNombre').value.trim()||'Alumno/a';
   const objetivo=document.getElementById('aObjetivo').value||'';
   const routineName=(document.getElementById('routineName')||{}).value||'';
@@ -2796,6 +2807,38 @@ function collect(){
     days.push({title,warmup,blocks});
   }
   return{alumno,objetivo,routineName,days};
+}
+
+// ════════════════════════════════════
+// 1RM — referencia del máximo por cliente + ejercicio (tabla exercise_prs, compartida con n360-agenda)
+// ════════════════════════════════════
+async function loadClientPRs(cid){
+  clientPRs={};
+  if(!cid) return;
+  try{
+    const {data}=await supa.from('exercise_prs').select('ejercicio,peso_kg,fecha').eq('client_id',cid);
+    (data||[]).forEach(row=>{
+      const key=row.ejercicio.trim().toLowerCase();
+      if(!clientPRs[key] || row.peso_kg>clientPRs[key].peso_kg) clientPRs[key]={peso_kg:row.peso_kg, fecha:row.fecha};
+    });
+  }catch(e){ console.error('exercise_prs', e); }
+}
+async function saveExercisePRs(cid, items){
+  if(!currentUser || !cid || !items.length) return;
+  const fecha=new Date().toISOString().slice(0,10);
+  const rows=items.map(it=>({user_id:currentUser.id, client_id:cid, ejercicio:it.ejercicio, peso_kg:it.peso_kg, fecha}));
+  try{ await supa.from('exercise_prs').insert(rows); }catch(e){ console.error('guardar 1RM', e); }
+}
+function resolveEditorClientPRs(){
+  const nombre=(document.getElementById('aNombre').value||'').trim().toLowerCase();
+  if(!nombre){ clientPRs={}; return; }
+  const cid=Object.keys(clients).find(k=>clients[k].name.toLowerCase()===nombre);
+  loadClientPRs(cid||null);
+}
+function updateExPRRef(el){
+  const key=(el.value||'').trim().toLowerCase();
+  const pr=key?clientPRs[key]:null;
+  el.title=pr?`Mejor 1RM registrado: ${pr.peso_kg}kg (${pr.fecha})`:'';
 }
 
 // ════════════════════════════════════
@@ -2814,6 +2857,7 @@ function saveRoutine(){
     if(rIdx<0){showToast('⚠ Rutina no encontrada');return;}
     if(c.name.toLowerCase()!==data.alumno.toLowerCase()) c.name=data.alumno;
     c.routines[rIdx]={...c.routines[rIdx], name:data.routineName||c.routines[rIdx].name||data.alumno, date:new Date().toLocaleDateString('es-AR'), data};
+    if(pendingPRs.length) saveExercisePRs(editorCid, pendingPRs);
     saveToStorage();
     document.getElementById('clientBadge').textContent='Guardado ✓';
     document.getElementById('clientBadge').className='chip chip-red';
@@ -2834,6 +2878,7 @@ function saveAsNew(data){
     cid=uid();
     clients[cid]={id:cid,name:data.alumno,objetivo:data.objetivo,notas:'',routines:[]};
   }
+  if(pendingPRs.length) saveExercisePRs(cid, pendingPRs);
   const routine={id:uid(), name:data.routineName||data.alumno, date:new Date().toLocaleDateString('es-AR'), data};
   clients[cid].routines.push(routine);
   editorCid=cid; editorRid=routine.id;
@@ -3238,6 +3283,7 @@ async function openClientModal(cid){
     if(selectedRoutineIdx!==null){
       const selR=c.routines[selectedRoutineIdx];
       editorCid=cid; editorRid=selR.id;
+      loadClientPRs(cid);
       loadRoutineData(selR.data||selR, selR.name);
       closeModal('ovClient');
     }else{showToast('Seleccioná una rutina primero');}

@@ -1,0 +1,122 @@
+{
+  "alumno": "Soledad Bogliotti",
+  "objetivo": "Hipertrofia y recuperación de masa muscular (post bypass gástrico)",
+  "days": [
+    {
+      "title": "Día 1 – Tren Superior: Pecho, Hombros y Tríceps",
+      "warmup": [
+        {"e": "Movilidad de hombros con banda", "s": "2", "r": "10", "d": "30"},
+        {"e": "Rotación de tronco con palo de pie", "s": "2", "r": "8", "d": "30"},
+        {"e": "Activación escapular con banda", "s": "2", "r": "12", "d": "30"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Pecho y Hombros",
+          "cfg": {},
+          "exs": [
+            {"e": "Press de banca con mancuernas", "type": "normal", "s": "4", "r": "10", "d": "90", "i": "Carga progresiva, controlar el descenso"},
+            {"e": "Press militar con mancuernas", "type": "normal", "s": "3", "r": "10", "d": "90", "i": "Sentada, espalda apoyada"},
+            {"e": "Elevaciones laterales con mancuernas", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "Movimiento controlado, sin inercia"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Tríceps y Core",
+          "cfg": {},
+          "exs": [
+            {"e": "Fondos cortos en banco", "type": "normal", "s": "3", "r": "10", "d": "60", "i": "Pies en el suelo, control total del descenso"},
+            {"e": "Plancha frontal", "type": "normal", "s": "3", "r": "30 seg", "d": "45", "i": "Cuerpo recto, glúteo y abdomen activos"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 2 – Cadena Posterior y Glúteos (complemento del pedaleo)",
+      "warmup": [
+        {"e": "Puente de gluteos", "s": "2", "r": "15", "d": "30"},
+        {"e": "Movilidad de cadera sentada con banda", "s": "2", "r": "10", "d": "30"},
+        {"e": "Bicho muerto", "s": "2", "r": "10", "d": "30"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Glúteos e Isquiotibiales",
+          "cfg": {},
+          "exs": [
+            {"e": "Peso muerto rumano con mancuernas", "type": "normal", "s": "4", "r": "10", "d": "120", "i": "Foco en estiramiento de isquios, espalda neutral"},
+            {"e": "Hip thrust con barra", "type": "normal", "s": "4", "r": "12", "d": "90", "i": "Contracción máxima de glúteo arriba"},
+            {"e": "Puente de gluteos a una pierna", "type": "normal", "s": "3", "r": "12 c/l", "d": "75", "i": ""}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Core / Estabilidad",
+          "cfg": {},
+          "exs": [
+            {"e": "Plancha frontal rotación de cadera", "type": "normal", "s": "3", "r": "10 c/l", "d": "45", "i": "Torso y hombros estáticos"},
+            {"e": "Rueda abdominal", "type": "normal", "s": "3", "r": "10", "d": "60", "i": "Desde rodillas"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 3 – Tren Superior: Espalda y Brazos",
+      "warmup": [
+        {"e": "Movilidad de hombros con banda", "s": "2", "r": "10", "d": "30"},
+        {"e": "Activación escapular con banda", "s": "2", "r": "12", "d": "30"},
+        {"e": "Rotación de tronco con palo de pie", "s": "2", "r": "8", "d": "30"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Espalda",
+          "cfg": {},
+          "exs": [
+            {"e": "Jalón ancho", "type": "normal", "s": "4", "r": "10", "d": "90", "i": "Barra al pecho, codos hacia abajo"},
+            {"e": "Remo con mancuernas", "type": "normal", "s": "3", "r": "10", "d": "90", "i": "Unilateral, tirón hacia la cadera"},
+            {"e": "Pull face", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "Codos a la altura de hombros, rotación externa"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Bíceps y Core",
+          "cfg": {},
+          "exs": [
+            {"e": "Curl de biceps", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "Alternado, supinar al subir"},
+            {"e": "Plancha frontal dinámica", "type": "normal", "s": "3", "r": "30 seg", "d": "45", "i": ""}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 4 – Full Body Híbrido (fuerza + funcional)",
+      "warmup": [
+        {"e": "Sentadilla con barra liviana", "s": "2", "r": "15", "d": "60"},
+        {"e": "Movilidad de cadera sentada con banda", "s": "2", "r": "10", "d": "30"},
+        {"e": "Plancha frontal dinámica", "s": "2", "r": "30 seg", "d": "45"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Full Body — Fuerza",
+          "cfg": {},
+          "exs": [
+            {"e": "Thrusters con mancuernas", "type": "normal", "s": "4", "r": "10", "d": "90", "i": "Sentadilla + press en un solo movimiento fluido"},
+            {"e": "Peso muerto con kettlebell", "type": "normal", "s": "3", "r": "10", "d": "90", "i": "Bisagra de cadera, carga moderada, espalda neutral"},
+            {"e": "Remo con mancuernas en banco", "type": "normal", "s": "3", "r": "10", "d": "90", "i": "Elimina compensación lumbar, foco en dorsal"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Metabólico / Core",
+          "cfg": {},
+          "exs": [
+            {"e": "Swing ruso", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "Cadena posterior, ritmo controlado, sin impacto en rodillas"},
+            {"e": "Plancha frontal", "type": "normal", "s": "3", "r": "30 seg", "d": "45", "i": "Finalizador"}
+          ]
+        }
+      ]
+    }
+  ]
+}
