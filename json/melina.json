@@ -1,0 +1,139 @@
+{
+  "alumno": "Melina",
+  "objetivo": "Fortalecimiento funcional de cuerpo completo — Telas aéreas",
+  "days": [
+    {
+      "title": "Día 1 – Full Body Híbrido A (Tracción + Core)",
+      "warmup": [
+        {"e": "Movilidad de hombros con banda", "s": "2", "r": "10", "d": "—"},
+        {"e": "Gato-Camello", "s": "2", "r": "10", "d": "—", "i": "movilidad lumbar suave"},
+        {"e": "Dead Bug liviano", "s": "2", "r": "8", "d": "—", "i": "activación de core, por lado"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Espalda / Tracción",
+          "cfg": {},
+          "exs": [
+            {"e": "Dominadas asistidas o con banda", "type": "normal", "s": "4", "r": "6-8", "d": "90"},
+            {"e": "Remo en polea sentado", "type": "normal", "s": "3", "r": "10-12", "d": "75"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Hombros",
+          "cfg": {},
+          "exs": [
+            {"e": "Press Militar con mancuernas sentado", "type": "normal", "s": "3", "r": "10-12", "d": "75", "i": "banco con respaldo, cuida la zona lumbar"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Glúteos",
+          "cfg": {},
+          "exs": [
+            {"e": "Hip Thrust con barra", "type": "normal", "s": "3", "r": "10-12", "d": "90", "i": "carga moderada, foco en glúteo, no en lumbar"}
+          ]
+        },
+        {
+          "type": "varios",
+          "muscle": "Core",
+          "cfg": {},
+          "exs": [
+            {"e": "Pallof Press en polea", "type": "normal", "s": "3", "r": "12", "d": "45", "i": "por lado, anti-rotación, cuida la zona lumbar"},
+            {"e": "Renegade Row (plancha con remo alterno, mancuernas livianas)", "type": "normal", "s": "3", "r": "8", "d": "45", "i": "por lado, cadera estable, ejercicio híbrido core + tracción"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 2 – Full Body Híbrido B (Empuje + Agarre)",
+      "warmup": [
+        {"e": "Movilidad de hombros con banda", "s": "2", "r": "10", "d": "—"},
+        {"e": "Gato-Camello", "s": "2", "r": "10", "d": "—", "i": "movilidad lumbar suave"},
+        {"e": "Dead Bug liviano", "s": "2", "r": "8", "d": "—", "i": "activación de core, por lado"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Pecho / Empuje",
+          "cfg": {},
+          "exs": [
+            {"e": "Press banca con mancuernas", "type": "normal", "s": "3", "r": "10-12", "d": "90"},
+            {"e": "Fondos en banco o asistidos", "type": "normal", "s": "3", "r": "8-10", "d": "75"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Hombros / Salud articular",
+          "cfg": {},
+          "exs": [
+            {"e": "Face Pull en polea", "type": "normal", "s": "3", "r": "15", "d": "45", "i": "clave para salud de hombro en telas"},
+            {"e": "Colgada activa de barra (dead hang)", "type": "normal", "s": "3", "r": "20-30 seg", "d": "60", "i": "hombros activos, agarre y estabilidad escapular"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Glúteos",
+          "cfg": {},
+          "exs": [
+            {"e": "Elevación de cadera a una pierna", "type": "normal", "s": "3", "r": "12", "d": "60", "i": "por lado"}
+          ]
+        },
+        {
+          "type": "varios",
+          "muscle": "Core",
+          "cfg": {},
+          "exs": [
+            {"e": "Bird Dog", "type": "normal", "s": "3", "r": "10", "d": "45", "i": "por lado, estabilidad lumbopélvica"},
+            {"e": "Plancha lateral con rotación (sin peso o liviano)", "type": "normal", "s": "3", "r": "8", "d": "45", "i": "por lado"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 3 – Full Body Híbrido C (Tracción + Core dinámico)",
+      "warmup": [
+        {"e": "Movilidad de hombros con banda", "s": "2", "r": "10", "d": "—"},
+        {"e": "Gato-Camello", "s": "2", "r": "10", "d": "—", "i": "movilidad lumbar suave"},
+        {"e": "Dead Bug liviano", "s": "2", "r": "8", "d": "—", "i": "activación de core, por lado"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Espalda",
+          "cfg": {},
+          "exs": [
+            {"e": "Remo con mancuerna a un brazo apoyado en banco", "type": "normal", "s": "4", "r": "10-12", "d": "75", "i": "por lado"},
+            {"e": "Jalón al pecho agarre neutro", "type": "normal", "s": "3", "r": "10-12", "d": "75"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Hombros",
+          "cfg": {},
+          "exs": [
+            {"e": "Press Arnold sentado", "type": "normal", "s": "3", "r": "10-12", "d": "75"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Cadera / Posterior",
+          "cfg": {},
+          "exs": [
+            {"e": "Jalón de cadera en polea (cable pull-through)", "type": "normal", "s": "3", "r": "12-15", "d": "75", "i": "técnica estricta, carga liviana, cuida la zona lumbar"}
+          ]
+        },
+        {
+          "type": "varios",
+          "muscle": "Core",
+          "cfg": {},
+          "exs": [
+            {"e": "Hollow Hold", "type": "normal", "s": "3", "r": "20-30 seg", "d": "45"},
+            {"e": "Suitcase Carry con mancuerna", "type": "normal", "s": "3", "r": "20 pasos", "d": "60", "i": "por lado, anti-flexión lateral"}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "alumno": "Martín Sosa",
+  "objetivo": "Hipertrofia",
+  "days": [
+    {
+      "title": "Día 1 – Pecho / Tríceps / Glúteo",
+      "warmup": [
+        {"e": "Push Up", "s": "2", "r": "12", "d": "—"},
+        {"e": "Dominadas", "s": "2", "r": "6", "d": "—"},
+        {"e": "Plancha Dinámica", "s": "2", "r": "20 seg", "d": "—"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Pecho",
+          "cfg": {},
+          "exs": [
+            {"e": "Press Banca barra", "type": "normal", "s": "4", "r": "8-10", "d": "90"},
+            {"e": "Press Inclinado mancuerna 30°", "type": "normal", "s": "4", "r": "10-12", "d": "90"},
+            {"e": "Apertura en polea alta", "type": "normal", "s": "3", "r": "12-15", "d": "60", "i": "abrazo amplio, 1 seg apretando al medio"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Tríceps",
+          "cfg": {},
+          "exs": [
+            {"e": "Triceps cuerda polea", "type": "normal", "s": "3", "r": "12-15", "d": "60", "i": "codos pegados"},
+            {"e": "Press Frances barra Z", "type": "normal", "s": "3", "r": "10-12", "d": "60", "i": "solo mueve antebrazo"},
+            {"e": "Extension sobre cabeza 1 mancuerna", "type": "normal", "s": "3", "r": "12", "d": "60"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Glúteos",
+          "cfg": {},
+          "exs": [
+            {"e": "Hip Thrust", "type": "normal", "s": "4", "r": "10-12", "d": "90", "i": "2 seg arriba"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 2 – Espalda / Bíceps / Gemelos",
+      "warmup": [
+        {"e": "Push Up", "s": "2", "r": "12", "d": "—"},
+        {"e": "Dominadas", "s": "2", "r": "6", "d": "—"},
+        {"e": "Plancha Dinámica", "s": "2", "r": "20 seg", "d": "—"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Espalda",
+          "cfg": {},
+          "exs": [
+            {"e": "Remo con barra", "type": "normal", "s": "4", "r": "8-10", "d": "90", "i": "espalda recta, al ombligo"},
+            {"e": "Remo en polea baja", "type": "normal", "s": "4", "r": "10-12", "d": "75", "i": "pecho afuera, codos atrás"},
+            {"e": "Jalon Ancho al pecho", "type": "normal", "s": "4", "r": "10-12", "d": "75"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Bíceps",
+          "cfg": {},
+          "exs": [
+            {"e": "Curl Martillo", "type": "normal", "s": "3", "r": "10-12", "d": "60"},
+            {"e": "Curl Inclinado banco 45°", "type": "normal", "s": "3", "r": "10-12", "d": "60", "i": "estira bien abajo"},
+            {"e": "Curl barra Z parado", "type": "normal", "s": "3", "r": "10-12", "d": "60"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Gemelos",
+          "cfg": {},
+          "exs": [
+            {"e": "Elevacion Gemelos parado", "type": "normal", "s": "4", "r": "15-20", "d": "45", "i": "1 seg arriba, 3 seg bajando"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 3 – Piernas / Hombros",
+      "warmup": [
+        {"e": "Push Up", "s": "2", "r": "12", "d": "—"},
+        {"e": "Dominadas", "s": "2", "r": "6", "d": "—"},
+        {"e": "Plancha Dinámica", "s": "2", "r": "20 seg", "d": "—"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Cuádriceps",
+          "cfg": {},
+          "exs": [
+            {"e": "Sentadilla con barra", "type": "normal", "s": "4", "r": "8-10", "d": "90-120"},
+            {"e": "Prensa 45°", "type": "normal", "s": "4", "r": "10-12", "d": "90", "i": "no despegues la cola"}
+          ]
+        },
+        {
+          "type": "varios",
+          "muscle": "Cuádriceps / Isquiotibiales (superset)",
+          "cfg": {},
+          "exs": [
+            {"e": "Sillon Cuadriceps", "type": "normal", "s": "3", "r": "12-15", "d": "0", "i": "superset: seguir directo con sillón isquios, sin descanso"},
+            {"e": "Sillon Isquios", "type": "normal", "s": "3", "r": "12-15", "d": "60", "i": "descanso al final del par"}
+          ]
+        },
+        {
+          "type": "normal",
+          "muscle": "Hombros",
+          "cfg": {},
+          "exs": [
+            {"e": "Press Militar barra/mancuerna", "type": "normal", "s": "4", "r": "8-10", "d": "90"},
+            {"e": "Elevacion Frontal disco/mancuerna", "type": "normal", "s": "3", "r": "12-15", "d": "60"},
+            {"e": "Elevacion Lateral", "type": "normal", "s": "4", "r": "12-15", "d": "60", "i": "sin balancear, peso liviano"},
+            {"e": "Posterior en banco inclinado (vuelos)", "type": "normal", "s": "3", "r": "12-15", "d": "60", "i": "pecho apoyado"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Día 4 – Brazos + Búlgara (potencia)",
+      "warmup": [
+        {"e": "Push Up", "s": "2", "r": "12", "d": "—"},
+        {"e": "Dominadas", "s": "2", "r": "6", "d": "—"},
+        {"e": "Plancha Dinámica", "s": "2", "r": "20 seg", "d": "—"}
+      ],
+      "blocks": [
+        {
+          "type": "normal",
+          "muscle": "Piernas (potencia)",
+          "cfg": {},
+          "exs": [
+            {"e": "Bulgara con mancuernas", "type": "normal", "s": "4", "r": "10", "d": "75", "i": "por pierna"}
+          ]
+        },
+        {
+          "type": "varios",
+          "muscle": "Brazos — Circuito A (x3 vueltas, 90 seg entre vueltas)",
+          "cfg": {},
+          "exs": [
+            {"e": "Curl barra Z", "type": "normal", "s": "3", "r": "12", "d": "90", "i": "A1"},
+            {"e": "Fondos entre bancos", "type": "normal", "s": "3", "r": "12-15", "d": "90", "i": "A2"}
+          ]
+        },
+        {
+          "type": "varios",
+          "muscle": "Brazos — Circuito B (x3 vueltas, 90 seg entre vueltas)",
+          "cfg": {},
+          "exs": [
+            {"e": "Curl Martillo", "type": "normal", "s": "3", "r": "12", "d": "90", "i": "B1"},
+            {"e": "Triceps cuerda", "type": "normal", "s": "3", "r": "15", "d": "90", "i": "B2"},
+            {"e": "Curl Inclinado banco 45°", "type": "normal", "s": "3", "r": "10", "d": "90", "i": "B3, lento"},
+            {"e": "Press Frances", "type": "normal", "s": "3", "r": "12", "d": "90", "i": "B3"}
+          ]
+        }
+      ]
+    }
+  ]
+}
