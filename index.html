@@ -14,6 +14,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ejercicios3d/indice.js"></script>
 <style>
 /* ════════════════════════════════════════════════
    N360  —  DESIGN SYSTEM  v5  DARK
@@ -531,6 +532,9 @@ select option{background:var(--surface);color:var(--text)}
 .cir-tab-btn{font-family:var(--font-cond);font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;padding:.4rem 1rem;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:var(--gray);cursor:pointer;transition:all .2s}
 .cir-tab-btn:hover{color:var(--text);border-color:var(--gray2)}
 .cir-tab-btn.on{background:var(--tabata-dim);border-color:var(--tabata);color:var(--tabata)}
+.btn-3d{flex-shrink:0;min-height:32px;background:var(--red-dim);color:var(--red2);border:1px solid var(--red);border-radius:7px;padding:.28rem .65rem;font-family:var(--font-cond);font-size:.82rem;font-weight:700;letter-spacing:.04em;cursor:pointer;white-space:nowrap;margin-right:.2rem}
+.btn-3d:hover{background:var(--red);color:#fff}
+.pw-3d{background:var(--red);color:#fff;border:none;border-radius:14px 0 0 14px;padding:1rem .75rem;font-family:var(--font-display);font-size:1.35rem;letter-spacing:.05em;cursor:pointer;touch-action:manipulation}
 </style>
   <!-- Quill rich text editor -->
   <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
@@ -1229,6 +1233,8 @@ select option{background:var(--surface);color:var(--text)}
             <span id="pwInfArrow" style="color:rgba(255,200,150,.9);font-size:.9rem;transition:transform .3s">&#10094;</span>
           </div>
         </div>
+        <!-- 3D tab -->
+        <button type="button" id="pw3DTab" onclick="openPw3D()" aria-label="Ver el ejercicio en 3D" class="pw-3d" style="display:none">3D</button>
         <!-- Video tab -->
         <div id="pwVidTabInner" onclick="openPwVideo()"
           style="display:none;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none">
@@ -1511,6 +1517,13 @@ select option{background:var(--surface);color:var(--text)}
         <select id="efVideo" style="width:100%;padding:.6rem .75rem;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:var(--font-body);font-size:.95rem;cursor:pointer">
           <option value="">— Sin video —</option>
         </select></div>
+      <div class="ef-3d">
+        <label for="ef3D">Ejercicio en 3D</label>
+        <div style="display:flex;gap:.5rem">
+          <select id="ef3D" style="flex:1;min-width:0;padding:.6rem .75rem;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:var(--font-body);font-size:.95rem;cursor:pointer"></select>
+          <button type="button" class="btn-3d" onclick="probarSelect3D()">Probar</button>
+        </div>
+      </div>
       <div><label>&#128247; Imagen / Infograf&#237;a (URL)</label>
         <input type="url" id="efImgUrl" placeholder="https://... (pegar link de imagen o GIF infogr&#225;fico)"
           style="width:100%;padding:.6rem .75rem;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:var(--font-body);font-size:.9rem;box-sizing:border-box">
@@ -1658,6 +1671,58 @@ function getExDescription(name){
   return builtin || '';
 }
 function getExVideo(name){return(name&&exVideos[name.trim()])||'';}
+// ── Ejercicios en 3D (carpeta ejercicios3d/) ──
+// Lo elegido a mano en la ficha manda; si no, se busca por nombre en ejercicios3d/indice.js
+function getEx3DManual(name){
+  if(!name||!window.N360_3D) return '';
+  var v=exVideos['__3d__:'+name.trim()];
+  if(v) return v;
+  var k=N360_3D.clave(name);
+  var m=Object.keys(exVideos).find(function(x){return x.indexOf('__3d__:')===0&&N360_3D.clave(x.slice(7))===k;});
+  return m?exVideos[m]:'';
+}
+function getEx3D(name){
+  if(!name||!window.N360_3D) return '';
+  var v=getEx3DManual(name);
+  if(v==='no') return '';
+  if(v&&N360_3D.nombres[v]) return v;
+  return N360_3D.indice[N360_3D.clave(name)]||'';
+}
+function btn3D(name,datos){
+  if(!getEx3D(name)) return '';
+  var a=function(x){return String(x||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');};
+  var d=datos||{};
+  return '<button type="button" class="btn-3d" onclick="openEx3DFromBtn(this)" data-n="'+a(name)+'" data-s="'+a(d.s)+'" data-r="'+a(d.r)+'" data-d="'+a(d.d)+'" data-i="'+a(d.i)+'" aria-label="Ver '+a(name)+' en 3D">Ver en 3D</button>';
+}
+function openEx3DFromBtn(b){var d=b.dataset;openEx3D(d.n,{s:d.s,r:d.r,d:d.d,i:d.i});}
+async function openEx3D(name,datos,id){
+  id=id||getEx3D(name);
+  if(!id){showToast('Este ejercicio no tiene 3D');return;}
+  try{
+    var visor=await import('./ejercicios3d/visor.js');
+    var d=datos||{};
+    await visor.abrir(id,{nombre:name,s:d.s,r:d.r,d:d.d,i:d.i,desc:getExDescription(name)});
+  }catch(e){console.error('3D:',e);showToast('No se pudo abrir el 3D. Revis\u00e1 tu conexi\u00f3n.');}
+}
+function llenarSelect3D(name){
+  var sel=document.getElementById('ef3D');
+  if(!sel||!window.N360_3D) return;
+  var auto=N360_3D.indice[N360_3D.clave(name||'')];
+  sel.innerHTML='';
+  var add=function(v,t){var o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o);};
+  add('',auto?'Autom\u00e1tico: '+N360_3D.nombres[auto]:'Autom\u00e1tico: sin 3D para este nombre');
+  add('no','No mostrar 3D');
+  Object.keys(N360_3D.nombres).sort(function(a,b){return N360_3D.nombres[a].localeCompare(N360_3D.nombres[b],'es');}).forEach(function(id){add(id,N360_3D.nombres[id]);});
+  sel.value=getEx3DManual(name);
+  if(sel.selectedIndex<0) sel.value='';
+}
+function probarSelect3D(){
+  var n=(document.getElementById('efNombre').value||'').trim();
+  var v=document.getElementById('ef3D').value;
+  var id=v==='no'?'':(v||N360_3D.indice[N360_3D.clave(n)]);
+  if(!id){showToast('No hay 3D para mostrar');return;}
+  openEx3D(n||N360_3D.nombres[id],null,id);
+}
 function getExImage(name){return(name&&exVideos['__img__:'+(name.trim())])||'';}
 var VIDEOS_BASE='https://raw.githubusercontent.com/Gstnbrtl/n360-rutinas/main/Videos%20de%20ejercicios/';
 const EX_INFO = {
@@ -3683,6 +3748,7 @@ function renderExercises(){
         <td class="td-num">${ex.d||'—'}</td>
         <td style="font-size:.78rem;color:var(--gray)">${ex.o||''}</td>
         <td class="td-actions">
+          ${btn3D(ex.e)}
           ${getExVideo(ex.e)?`<button class="btn btn-sm" onclick="openExVideo(this.dataset.n)" data-n="${ex.e.replace(/"/g,'&quot;')}" title="Ver video" style="background:rgba(10,132,255,.12);color:var(--blue);border:1px solid rgba(10,132,255,.3);padding:.25rem .5rem;font-size:.75rem;margin-right:.2rem">&#9654;</button>`:''}
           <button class="btn btn-dark btn-sm" onclick='editExercise(${JSON.stringify(ex.muscle)},${ex.idx},${ex.isCustom},${!!ex.isWarmup})' style="padding:.25rem .55rem;font-size:.7rem;margin-right:.2rem">✏</button>
           <button class="btn btn-sm" onclick='confirmDeleteEx(${JSON.stringify(ex.muscle)},${ex.idx},${!!ex.isCustom},${!!ex.isWarmup})' style="background:var(--red-dim);color:var(--red);border:1px solid var(--red-dim);padding:.25rem .55rem;font-size:.7rem">✕</button>
@@ -3723,6 +3789,7 @@ async function openAddExModal(){
   document.getElementById('efDesc').value='';
   document.getElementById('efObs').value='';
   populateGifSelect('');
+  llenarSelect3D('');
   document.getElementById('efDescTxt').value='';
   document.getElementById('efSaveBtn').textContent='✓ Guardar';
   openModal('ovExForm');
@@ -3751,6 +3818,7 @@ async function editExercise(muscle, idx, isCustom, isWarmup){
   document.getElementById('efDesc').value=ex.d||'';
   document.getElementById('efObs').value=ex.o||'';
   populateGifSelect(getExVideo(ex.e||''));
+  llenarSelect3D(ex.e||'');
   var _exImgEl=document.getElementById('efImgUrl');
   if(_exImgEl) _exImgEl.value=exVideos['__img__:'+(ex.e||'')]||'';
   document.getElementById('efDescTxt').value = getExDescription(ex.e||'');
@@ -3858,6 +3926,14 @@ function saveExercise(){
     saveExDescriptions();
     saveCustomExercises();
     showToast(`✓ Ejercicio "${nombre}" agregado`);
+  }
+
+  // Ejercicio en 3D elegido a mano
+  var _v3d=document.getElementById('ef3D').value;
+  if(_v3d!==getEx3DManual(nombre)){
+    Object.keys(exVideos).forEach(function(k){if(k.indexOf('__3d__:')===0&&N360_3D.clave(k.slice(7))===N360_3D.clave(nombre)) delete exVideos[k];});
+    if(_v3d) exVideos['__3d__:'+nombre]=_v3d;
+    saveExVideos();
   }
 
   closeModal('ovExForm');
@@ -6470,6 +6546,9 @@ function updatePwInfDrawer(){
       closePwInfDrawer();
     }
   }
+  // 3D tab
+  var tab3d = document.getElementById('pw3DTab');
+  if(tab3d) tab3d.style.display = (item && getEx3D(item.name)) ? 'block' : 'none';
   // Video tab
   var vidTab = document.getElementById('pwVidTabInner');
   if(vidTab){
@@ -6481,6 +6560,10 @@ function updatePwInfDrawer(){
 function closePortalWorkout(){
   closePwInfDrawer();
   document.getElementById('ovPortalWorkout').style.display = 'none';
+}
+function openPw3D(){
+  var item = _pwList[_pwIdx];
+  if(item) openEx3D(item.name,{s:item.s,r:item.r,d:item.d,i:item.notes});
 }
 function openPwVideo(){
   var item = _pwList[_pwIdx];
@@ -6536,6 +6619,8 @@ function portalRenderDay(idx){
       html += '<div style="background:var(--surface);border-radius:9px;padding:.65rem .9rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(0,114,229,.12)">';
       html += '<span style="font-family:var(--font-cond);font-size:1.05rem;color:var(--text)">' + (w.e||'') + '</span>';
       html += '<span style="font-size:.8rem;color:var(--gray);white-space:nowrap;margin-left:.5rem">' + (w.s||'-') + ' × ' + (w.r||'-') + '</span>';
+      var _b3 = btn3D(w.e||'',w);
+      if(_b3) html += '<span style="margin-left:.6rem;flex-shrink:0">' + _b3 + '</span>';
       html += '</div>';
     });
     html += '</div>';
@@ -6605,7 +6690,9 @@ function portalRenderDay(idx){
         const hasVideo = vidIdx >= 0;
         html += '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;margin-bottom:.55rem">';
         html += '<div style="font-family:var(--font-cond);font-size:1.15rem;font-weight:700;color:var(--text);line-height:1.2">' + exNombre + '</div>';
+        html += '<div style="display:flex;gap:.4rem;flex-shrink:0">' + btn3D(exNombre,ex);
         if(hasVideo) html += '<button onclick="openPortalVideoByIdx(' + vidIdx + ')" style="flex-shrink:0;background:var(--red);color:#fff;border:none;border-radius:7px;padding:.28rem .65rem;font-family:var(--font-cond);font-size:.82rem;font-weight:700;letter-spacing:.04em;cursor:pointer;display:flex;align-items:center;gap:.3rem;white-space:nowrap">&#9654; Ver</button>';
+        html += '</div>';
         html += '</div>';
         html += '<div style="display:flex;gap:.75rem 1.5rem;flex-wrap:wrap;margin-bottom:.85rem">';
         if(ex.s) html += '<div style="display:flex;flex-direction:column;gap:.1rem"><span style="font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gray)">Series</span><span style="font-family:var(--font-cond);font-size:1.1rem;font-weight:700;color:var(--text)">' + ex.s + '</span></div>';

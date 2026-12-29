@@ -151,6 +151,15 @@ Block types:
 
 Max 4 exercises per block. Fields: `e`=name, `s`=series, `r`=reps, `d`=rest (seconds or "seg"), `i`=notes. Exercises must derive from real DB entries (slight name adjustments allowed, e.g. "con barra liviana").
 
+## Ejercicios en 3D (`ejercicios3d/`)
+
+Visor 3D propio, en español. `index.html` carga `ejercicios3d/indice.js` (nombre → id 3D) y recién al tocar "Ver en 3D" importa `visor.js`. `getEx3D(name)` busca por nombre; lo elegido a mano en la ficha del ejercicio se guarda en `exVideos['__3d__:'+nombre]` (id, o `no` para ocultarlo).
+
+- No editar a mano `indice.js`, `catalogo.json`, `visor.js` ni `datos/`: los genera `fuente/armar.mjs`.
+- Para vincular más nombres: editar `fuente/vinculos.txt` y correr `node armar.mjs <repo talktofit-3d-exercises> <carpeta con esbuild, three y fflate instalados>`.
+- `LICENCIAS.txt` (MIT) tiene que quedar publicado junto con los archivos.
+- No funciona abriendo `index.html` con doble clic (`file://`): necesita servidor local o la web.
+
 ## Git workflow
 
 Hooks configured in `.claude/settings.json` run automatically:
