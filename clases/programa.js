@@ -1,205 +1,198 @@
-/* Clases grupales de N360. Este es el archivo que se actualiza para cambiar o sumar semanas.
-   FUNCIONAL: un circuito por semana (miércoles, 70 a 90 min). HYROX: rutinas A y B + sábado (45 a 60 min).
+/* Clases grupales de N360, armadas sobre los circuitos reales de los miércoles y sábados (oct a dic 2026).
+   FUNCIONAL: miércoles, 70 a 90 min. HYROX: rutinas A y B + sábado (hasta 60 min).
    Al terminar la última semana vuelve a empezar sola desde la primera.
 
    Bloque: { t: título, m: minutos en total, tipo, nota, ex: [ejercicios], ... }
      intervalo: trab, desc (seg), vueltas, pausa (seg entre vueltas)
+                run: [Inicial, Medio, Fuerte] = run al terminar cada vuelta; runMin: minutos que lleva; runAlt: opción sin correr
+                mitades: true = vueltas impares con la primera mitad de los ejercicios, pares con la segunda
+                activa: 'A, B, C' = qué hacer en cada pausa, uno por vez
      emom:      cada (seg), vueltas        → un ejercicio por turno, en orden
      amrap:     tope (min)                 → todas las vueltas que salgan
      tiempo:    vueltas, tope (min)        → terminarlo lo antes posible
      simulacro: tope (min)                 → cada ejercicio es un tramo, con parciales
      libre:     sin reloj
    Ejercicio: [nombre, texto igual para todos  o  [Inicial, Medio, Fuerte], opción sin correr / alternativa]
-   M = mujeres, V = varones. */
+   Medio es la clase tal como se da. M = mujeres, V = varones. */
 window.N360_CLASES = (function () {
-  const REMO = 'Remo ergómetro', SKI = 'SkiErg', EMP = 'Empuje de trineo', ARR = 'Arrastre de trineo', BBJ = 'Burpee con salto largo'
-  const GR = 'Caminata del granjero', LUN = 'Zancadas con bolsa', WB = 'Wall ball', RUN = 'Run'
-  const sinSki = 'Sin SkiErg: 30 slams con pelota cada 500 m', sinTri = 'Sin trineo: empujá un disco sobre toalla o hacé zancadas con peso', sinSoga = 'Sin trineo: remo con barra, 20 repeticiones'
+  /* Cómo se adapta cada ejercicio: [Inicial, Medio, Fuerte] */
+  const V = {
+    'Wall ball': ['Pelota de 4 kg', 'M 6 kg, V 9 kg', '9 kg, sin soltarla'], 'Burpee': ['Sin salto, manos en banco', 'Completo', 'Al plato, sin parar'],
+    'Pasadas de cajón': ['Subir y bajar, cajón bajo', 'Pasar por arriba', 'Con mancuernas'], 'Saltos al cajón': ['Subir caminando', 'Salto, bajar caminando', 'Cajón alto'],
+    'Granjero': ['2 x 12 kg', 'M 2 x 16 kg, V 2 x 24 kg', 'M 2 x 24 kg, V 2 x 32 kg'], 'Swing ruso': ['12 kg', 'M 16 kg, V 24 kg', 'M 24 kg, V 32 kg'],
+    'Swing americano': ['Ruso, 12 kg', 'M 12 kg, V 16 kg', 'M 16 kg, V 24 kg'], 'Thruster': ['Mancuernas de 4 kg', 'Mancuernas de 8 kg', 'Barra o 12 kg'],
+    'Desplantes con core bag': ['Sin peso', 'M 10 kg, V 20 kg', '20 kg, sin apoyar'], 'Caminata en estocada': ['Sin peso', 'M 10 kg, V 20 kg', '20 kg o más'],
+    'Estocadas explosivas': ['Sin salto', 'Cambio con salto', 'Salto alto'], 'Estocada cruzada': ['Sin peso', 'Con pesa', 'Pesa pesada'], 'Pistol': ['A un banco', 'Con TRX', 'Libre'],
+    'Sentadilla copa': ['12 kg', 'M 16 kg, V 24 kg', 'M 24 kg, V 32 kg'], 'Sentadilla con salto': ['Sin salto', 'Con salto', 'Con disco'],
+    'Push up': ['Rodillas apoyadas', 'Completo', 'Con despegue de manos'], 'Push up mano-pie': ['Rodillas apoyadas', 'Completo', 'Rápido'], 'Fondos': ['En banco', 'En paralelas', 'Con pausa abajo'],
+    'Remo invertido': ['Cuerpo más parado', 'Cuerpo a 45 grados', 'Pies elevados'], 'TRX': ['Remo, más parado', 'Remo a 45 grados', 'Remo casi horizontal'], 'Remo con barra': ['Mancuernas livianas', 'Barra con 5 kg por lado', 'Barra con 10 kg por lado'],
+    'Plancha con remo': ['Plancha alta quieta', 'Con 6 a 8 kg', 'Con 10 a 12 kg'], 'Press militar de rodillas': ['4 kg', '8 kg', '12 kg'], 'Press Arnold': ['4 kg', '8 kg', '12 kg'], 'Desplantes con curl de bíceps': ['Sin peso', '6 a 8 kg', '10 a 12 kg'],
+    'Snatch con mancuerna': ['6 a 8 kg', 'M 10 kg, V 15 kg', 'M 15 kg, V 22 kg'], 'Devil press': ['Sin push up, 5 kg', 'M 8 kg, V 12 kg', 'M 12 kg, V 15 kg'], 'Clean y press': ['Mancuernas livianas', 'Barra con 5 kg por lado', 'Barra con 10 kg por lado'],
+    'Battle rope': ['Ondas alternadas', 'Ondas dobles', 'Dobles con sentadilla'], 'Rotaciones con banda': ['Banda liviana', 'Banda media', 'Banda fuerte'], 'Ski con bandas': ['Banda liviana', 'Banda media', 'Banda fuerte'], 'Jalón al pecho': ['Con banda', 'Peso medio', 'Pesado'],
+    'Rueda abdominal': ['Recorrido corto', 'Completo', 'Con pausa'], 'Abdominales en V': ['Una pierna por vez', 'Completo', 'Con disco'], 'Twist ruso': ['Pies apoyados', 'Disco de 5 kg', '10 kg, pies en el aire'], 'Crunch con disco': ['Sin disco', '5 kg', '10 kg'],
+    'Abdominal bicicleta': ['Lento', 'Constante', 'Rápido'], 'Elevación de piernas': ['Rodillas flexionadas', 'Piernas estiradas', 'Colgado de la barra'], 'Plancha lateral': ['Rodilla apoyada', 'Completa', 'Con elevación de cadera'], 'Plancha frontal': ['Rodillas apoyadas', 'Completa', 'Con toque de hombros'],
+    'Pullover con pelota': ['4 kg', '6 kg', '9 kg'], 'Hollow hold': ['Rodillas flexionadas', 'Completo', 'Con disco'], 'Mountain climber': ['Manos en banco', 'En el piso', 'A fondo'], 'Vitalizaciones': ['Disco de 5 kg', 'Disco de 10 kg', 'Disco de 15 kg'],
+    'Colgado de la barra': ['Con pies apoyados', 'Colgado', 'Con rodillas arriba'], 'Jumping jacks': ['Paso al costado', 'Completos', 'Rápidos'], 'Skipping': ['Marcha', 'Rodillas arriba', 'A fondo'], 'Toques al costado': ['Caminando', 'Rápido', 'A fondo'],
+    'Slam con pelota': ['4 kg', '6 kg', '9 kg'], 'Remo ergómetro': ['Suave', 'Constante', 'Fuerte'], 'Bicicleta fija': ['Suave', 'Constante', 'Fuerte'], 'Puente de isquios': ['Dos piernas', 'Pies elevados', 'Una pierna'], 'Skaters laterales': ['Paso al costado', 'Con salto', 'Salto largo'],
+  }
+  const c = (...n) => n.map((x) => { if (!V[x]) throw new Error('Falta adaptar: ' + x); return [x, V[x]] })
+  // En pareja: cantidades a completar entre los dos.
+  const p = (n, a, b, d) => [n, [a, b, d].map((q, i) => q + '. ' + V[n][i])]
+  const cort = 'Sin correr: el mismo tiempo de bici, remo o soga', larg = 'Sin correr: remo, bici o elíptico el mismo tiempo, a ritmo fuerte'
+  const R = (a, b, d, alt = cort) => ['Run', [a, b, d], alt]
+  const movil = (m = 6) => ({ t: 'Movilidad', m, tipo: 'libre', nota: 'Rápida y sin enfriarse.', ex: [['El mejor estiramiento del mundo', '5 por lado'], ['Sentadilla aérea', '20'], ['Movilidad de cadera 90/90', '6 por lado']] })
+  const calma = (m = 6) => ({ t: 'Vuelta a la calma', m, tipo: 'libre', nota: 'Caminá hasta bajar pulsaciones.', ex: [['Caminata', '2 minutos'], ['Estiramiento de psoas', '45 segundos por lado'], ['Cobra', '5 lentas']] })
+  const runB = (t, m, a, b, d, nota) => ({ t, m, tipo: 'tiempo', vueltas: 1, tope: m, nota, ex: [R(a, b, d, larg)] })
+  const inter = (t, m, trab, desc, vueltas, nota, ex, mas = {}) => ({ t, m, tipo: 'intervalo', trab, desc, vueltas, pausa: 0, nota, ex, ...mas })
+  const amrap = (t, tope, nota, ex, m = tope) => ({ t, m, tipo: 'amrap', tope, nota, ex })
+  const conRun = (a, b, d, runMin) => ({ run: [a, b, d], runMin, runAlt: cort })
 
   /* ───────── FUNCIONAL ───────── */
-  const calorF = (m, extra) => ({ t: 'Entrada en calor', m, tipo: 'libre', nota: 'Suave, que se pueda charlar.', ex: [
-    ['Trote o caminata', '4 minutos', 'Sin correr: bici o marcha en el lugar'], ['Gato camello', '10 repeticiones'], ['El mejor estiramiento del mundo', '4 por lado'], ['Sentadilla aérea', '2 series de 12'], ...extra] })
-  const calmaF = (m) => ({ t: 'Vuelta a la calma', m, tipo: 'libre', nota: 'Bajar pulsaciones respirando por la nariz.', ex: [
-    ['Caminata', '2 minutos'], ['Estiramiento de psoas', '45 segundos por lado'], ['Libro abierto', '6 por lado'], ['Cobra', '5 repeticiones lentas']] })
-
   const funcional = [
-    { n: 'Arrancamos', foco: 'Aprender los movimientos y encontrar tu ritmo', bloques: [
-      calorF(12, [['Plancha alta', '2 series de 20 segundos']]),
-      { t: 'Técnica', m: 10, tipo: 'libre', nota: '3 vueltas sin apuro. El profe corrige.', ex: [
-        ['Peso muerto con pesa rusa', ['10 con peso liviano', '10 con peso medio', '10 con peso exigente']], ['Flexiones de brazos', ['8 con manos en banco', '8 con rodillas apoyadas o completas', '10 completas']]] },
-      { t: 'Circuito intermitente 30 x 30', m: 29, tipo: 'intervalo', trab: 30, desc: 30, vueltas: 3, pausa: 120, nota: 'Cada persona arranca en una estación distinta y rota en cada descanso.', ex: [
-        ['Sentadilla copa', ['Sin peso, a un banco', 'Con pesa rusa', 'Pesada, pausa abajo']], ['Remo TRX', ['Cuerpo más parado', 'Cuerpo a 45 grados', 'Cuerpo casi horizontal']],
-        ['Step up', ['Cajón bajo', 'Cajón medio', 'Con mancuernas']], ['Press de hombros', ['Con banda', 'Con mancuernas', 'Push press']],
-        ['Swing ruso', ['Peso muerto con pesa', 'Swing liviano', 'Swing pesado']], ['Mountain climbers', ['Manos en banco, lento', 'En el piso', 'Rápido']],
-        [REMO, ['Suave', 'Constante', 'Fuerte']], ['Bicho muerto', ['Solo piernas', 'Brazo y pierna', 'Con peso en las manos']]] },
-      { t: 'Vueltas con run', m: 12, tipo: 'amrap', tope: 10, nota: 'Ritmo cómodo: tenés que poder decir una frase.', ex: [
-        [RUN, ['100 m trote o caminata', '200 m', '300 m'], 'Sin correr: 1:30 de remo o bici a ritmo parejo'], ['Sentadilla aérea', ['8', '12', '16']], ['Caminata del granjero', ['20 m liviano', '30 m medio', '40 m pesado']]] },
-      calmaF(9)] },
+    { n: 'Circuito 16 + run', foco: '3 vueltas y 4,3 km de carrera', bloques: [
+      movil(), runB('Run de entrada', 15, '1.500 m', '2.500 m', '3.000 m', 'Trote parejo. El que termina antes, arranca con jumping jacks.'),
+      inter('Circuito: 16 ejercicios', 49, 30, 15, 3, 'Al terminar cada vuelta, todos salen a correr.', c('Wall ball', 'Battle rope', 'Desplantes con core bag', 'Rueda abdominal', 'Pasadas de cajón', 'Remo invertido', 'Swing ruso', 'Abdominales en V', 'Burpee', 'Granjero', 'Thruster', 'Rotaciones con banda', 'Fondos', 'Skaters laterales', 'Snatch con mancuerna', 'Twist ruso'), conRun('300 m', '600 m', '800 m', 4)),
+      calma()] },
 
-    { n: 'Ida y vuelta', foco: 'Correr un poco en cada vuelta', bloques: [
-      calorF(12, [['Skipping', '2 series de 20 segundos']]),
-      { t: 'Fuerza de base', m: 12, tipo: 'emom', cada: 60, vueltas: 5, nota: 'Un ejercicio por minuto. Lo que sobra es descanso.', ex: [
-        ['Desplantes', ['5 por pierna sin peso', '6 por pierna con mancuernas', '8 por pierna con mancuernas']], ['Remo con mancuernas', ['10 livianas', '10 medias', '12 pesadas']]] },
-      { t: 'Circuito intermitente 40 x 20', m: 27, tipo: 'intervalo', trab: 40, desc: 20, vueltas: 3, pausa: 90, nota: 'En la estación de run salís hasta el cono y volvés las veces que puedas.', ex: [
-        [RUN, ['Caminata rápida', 'Trote', 'Ritmo fuerte'], 'Sin correr: skipping en el lugar o soga'], ['Thrusters', ['Con banda o palo', 'Mancuernas livianas', 'Mancuernas medias']],
-        ['Remo con banda', ['Banda liviana', 'Banda media', 'Banda fuerte']], ['Sentadilla sobre banco', ['Sin peso', 'Con disco', 'Con pesa pesada']],
-        ['Plancha frontal', ['Rodillas apoyadas', 'Completa', 'Tocando hombros']], ['Peso muerto con mancuernas', ['Livianas', 'Medias', 'Pesadas']],
-        ['Jumping jacks', ['Paso al costado', 'Completos', 'Rápidos']], ['Puente de glúteos', ['Dos piernas', 'Con peso', 'Una pierna']]] },
-      { t: 'En parejas: uno corre, el otro suma', m: 14, tipo: 'amrap', tope: 12, nota: 'Mientras una persona hace el run, la otra suma repeticiones. Cambian al volver.', ex: [
-        [RUN, ['150 m', '200 m', '300 m'], 'Sin correr: 20 step ups más 30 segundos de soga'], ['Wall ball', ['Pelota de 3 a 4 kg', 'Pelota de 4 a 6 kg', 'Pelota de 6 a 9 kg']]] },
-      calmaF(9)] },
+    { n: 'En pareja', foco: '4 vueltas de a dos y 5 km de carrera', bloques: [
+      movil(5), runB('Run de entrada', 6, '600 m', '1.000 m', '1.200 m', 'Juntos, al ritmo del que va más lento.'),
+      inter('Circuito: 10 estaciones a completar', 69, 60, 10, 4, 'El objetivo es por pareja: se lo reparten. Si terminan antes, siguen sumando.', [
+        p('Wall ball', 16, 24, 30), p('Pasadas de cajón', 14, 22, 28), ['Granjero', ['40 m con 2 x 12 kg', '70 m, M 2 x 16 kg, V 2 x 24 kg', '80 m, M 2 x 24 kg, V 2 x 32 kg']], p('Push up', 14, 22, 28), p('Caminata en estocada', '20 pasos', '32 pasos', '40 pasos'),
+        p('Abdominales en V', 14, 22, 28), p('Thruster', 14, 20, 26), p('Burpee', 8, 14, 18), p('Swing ruso', 20, 30, 36), p('Rueda abdominal', 12, 20, 24)], conRun('500 m', '1.000 m', '1.200 m', 5.5)),
+      calma()] },
 
-    { n: 'La escalera', foco: 'Subir de a poco sin perder la técnica', bloques: [
-      calorF(12, [['Perro de caza', '8 por lado']]),
-      { t: 'Escalera de repeticiones', m: 15, tipo: 'amrap', tope: 13, nota: 'Empezá con 2 repeticiones de cada uno. En cada vuelta sumá 2 más: 2, 4, 6, 8…', ex: [
-        ['Swing ruso', ['Peso muerto con pesa', 'Peso medio', 'Peso pesado']], ['Sentadilla copa', ['Sin peso', 'Peso medio', 'Peso pesado']], ['Flexiones de brazos', ['Manos en banco', 'Rodillas o completas', 'Completas']]] },
-      { t: 'Circuito intermitente 30 x 20', m: 25, tipo: 'intervalo', trab: 30, desc: 20, vueltas: 3, pausa: 90, nota: 'Más estaciones cortas. Cambiá de lugar rápido.', ex: [
-        ['Battle rope', ['Ondas suaves', 'Ondas alternadas', 'Ondas dobles fuertes']], ['Caminata en estocada', ['Sin peso, paso corto', 'Sin peso', 'Con mancuernas']],
-        ['Remo TRX', ['Más parado', '45 grados', 'Casi horizontal']], ['Skaters laterales', ['Paso al costado', 'Salto corto', 'Salto largo']],
-        ['Press Arnold', ['Livianas', 'Medias', 'Pesadas']], ['Twist ruso', ['Pies apoyados', 'Con peso', 'Pies en el aire con peso']],
-        ['Bicicleta fija', ['Suave', 'Media', 'Sprint']], ['Superman', ['Alternado', 'Completo', 'Con pausa de 2 segundos']]] },
-      { t: 'Run en pirámide', m: 14, tipo: 'tiempo', vueltas: 1, tope: 12, nota: 'Entre tramo y tramo, caminá hasta recuperar el aire.', ex: [
-        [RUN, ['100 m', '200 m', '300 m'], 'Sin correr: 1 minuto de remo'], [RUN, ['200 m', '400 m', '600 m'], 'Sin correr: 2 minutos de remo'], [RUN, ['100 m', '200 m', '300 m'], 'Sin correr: 1 minuto de bici fuerte']] },
-      calmaF(9)] },
+    { n: 'Mitad A, mitad B', foco: '6 rondas, 24 ejercicios y 4,5 km de carrera', bloques: [
+      movil(), runB('Run de entrada', 9, '1.000 m', '1.500 m', '2.000 m', 'Entrada en calor larga: que ya se transpire.'),
+      inter('Circuito: 12 por ronda', 59, 25, 10, 6, 'Rondas 1, 3 y 5 con la mitad A. Rondas 2, 4 y 6 con la mitad B. Cambio rápido de estación.', c(
+        'Desplantes con core bag', 'Battle rope', 'Crunch con disco', 'Saltos al cajón', 'Remo invertido', 'Elevación de piernas', 'Slam con pelota', 'Fondos', 'Mountain climber', 'Sentadilla copa', 'Plancha con remo', 'Toques al costado',
+        'Wall ball', 'Swing americano', 'Pullover con pelota', 'Burpee', 'Rotaciones con banda', 'Pistol', 'Push up', 'Granjero', 'Abdominales en V', 'Thruster', 'Colgado de la barra', 'Estocadas explosivas'), { mitades: true, ...conRun('300 m', '500 m', '600 m', 2.8) }),
+      calma()] },
 
-    { n: 'De a dos', foco: 'Clase en parejas, a compartir el trabajo', bloques: [
-      calorF(12, [['Abdominales cortos', '15 repeticiones']]),
-      { t: 'Fuerza en pareja', m: 12, tipo: 'libre', nota: '4 vueltas. Una persona trabaja y la otra descansa.', ex: [
-        ['Peso muerto con mancuernas', ['10 livianas', '10 medias', '10 pesadas']], ['Press de hombros', ['10 con banda', '10 con mancuernas', '8 pesadas']]] },
-      { t: 'Intermitente espejo 40 x 20', m: 27, tipo: 'intervalo', trab: 40, desc: 20, vueltas: 4, pausa: 60, nota: 'Las dos personas hacen el mismo ejercicio al mismo tiempo, cada una en su nivel.', ex: [
-        ['Sentadilla con salto', ['Sentadilla sin salto', 'Salto corto', 'Salto alto']], ['Plancha alta', ['Rodillas apoyadas', 'Quieta', 'Chocando manos']], ['Remo con banda', ['Liviana', 'Media', 'Fuerte']],
-        ['Estocada lateral', ['Paso corto', 'Paso largo', 'Con pesa']], ['Abdominales largos', ['Cortos', 'Completos', 'Con pase de pelota']], ['Burpees', ['Con manos en banco', 'Sin salto', 'Completos']]] },
-      { t: 'Relevos: 100 y 100', m: 17, tipo: 'tiempo', vueltas: 1, tope: 15, nota: 'Se reparten todo como quieran. Trabaja una persona por vez, salvo el run, que es juntos.', ex: [
-        [RUN, ['200 m juntos', '400 m juntos', '600 m juntos'], 'Sin correr: 2 a 3 minutos de bici mientras vuelve la pareja'], ['Wall ball', ['40 entre los dos', '70 entre los dos', '100 entre los dos']], [REMO, ['500 m', '800 m', '1000 m']], ['Swing ruso', ['40 entre los dos', '70 entre los dos', '100 entre los dos']], [RUN, ['200 m juntos', '400 m juntos', '600 m juntos'], 'Sin correr: 2 a 3 minutos de bici']] },
-      calmaF(9)] },
+    { n: 'A, B y C', foco: 'Tres grupos que rotan, dos vueltas', bloques: [
+      movil(5), runB('Run de entrada', 9, '1.000 m', '1.500 m', '1.800 m', 'Se arman tres grupos. Cada uno arranca en un bloque distinto y rota: A, B, C.'),
+      amrap('Vuelta 1, bloque A', 10, 'Sin parar: ritmo que puedas sostener.', [['Desplantes con core bag', ['8', '12', '16']], ['Jumping jacks', ['20', '30', '40']], ['Push up', ['6 con rodillas', '10', '15']], ['Vitalizaciones', ['8 con 5 kg', '10 con 10 kg', '12 con 15 kg']]]),
+      { t: 'Vuelta 1, bloque B', m: 10, tipo: 'amrap', tope: 10, nota: 'Diez minutos corriendo. Anotá hasta dónde llegaste.', ex: [R('1.200 m', '1.800 m', '2.200 m', larg)] },
+      inter('Vuelta 1, bloque C', 10, 30, 15, 1, 'Una pasada por las 13 estaciones.', c('Wall ball', 'Swing ruso', 'Abdominales en V', 'Pasadas de cajón', 'Fondos', 'Burpee', 'Rueda abdominal', 'Thruster', 'Battle rope', 'Twist ruso', 'Granjero', 'Remo invertido', 'Sentadilla con salto')),
+      amrap('Vuelta 2, bloque A', 10, 'Antes de arrancar, 3 minutos de pausa.', [['Burpee', ['5 sin salto', '8', '12']], ['Sentadilla aérea', ['12', '20', '25']], ['Plancha frontal', ['20 segundos', '30 segundos', '40 segundos']], ['Swing ruso', ['12', '15', '20']]], 13),
+      { t: 'Vuelta 2, bloque B', m: 10, tipo: 'amrap', tope: 10, nota: 'La meta: igualar los metros de la primera vuelta.', ex: [R('1.200 m', '1.800 m', '2.200 m', larg)] },
+      inter('Vuelta 2, bloque C', 10, 30, 15, 1, 'Otras 13 estaciones.', c('Snatch con mancuerna', 'Saltos al cajón', 'Crunch con disco', 'Devil press', 'Estocada cruzada', 'Push up mano-pie', 'Slam con pelota', 'Colgado de la barra', 'Skaters laterales', 'Pullover con pelota', 'Remo con barra', 'Mountain climber', 'Wall ball')),
+      calma(5)] },
 
-    { n: 'Motor encendido', foco: 'Más trabajo aeróbico, menos pausas', bloques: [
-      calorF(12, [['Skaters laterales', '10 por lado, suave']]),
-      { t: 'Tres motores', m: 18, tipo: 'intervalo', trab: 100, desc: 20, vueltas: 3, pausa: 0, nota: 'Ritmo que puedas sostener las tres vueltas.', ex: [
-        [RUN, ['Caminata rápida o trote', 'Trote constante', 'Ritmo fuerte'], 'Sin correr: elíptico, bici o step up continuo'], [REMO, ['Suave', 'Constante', 'Fuerte']], ['Soga', ['Marcha con brazos', 'Salto simple', 'Salto rápido']]] },
-      { t: 'Circuito intermitente 40 x 20', m: 27, tipo: 'intervalo', trab: 40, desc: 20, vueltas: 3, pausa: 90, nota: 'Alterna piernas, brazos y zona media para que puedas seguir.', ex: [
-        ['Sentadilla sumo', ['Sin peso', 'Con pesa', 'Pesada']], ['Empujes en TRX', ['Más parado', 'Inclinado', 'Muy inclinado']], ['Elevación de talones', ['Con apoyo', 'Libre', 'Con peso']], ['Remo con mancuernas', ['Livianas', 'Medias', 'Pesadas']],
-        ['Saltos al cajón', ['Subir caminando', 'Salto bajo', 'Salto alto']], ['Plancha lateral', ['Rodilla apoyada', 'Completa', 'Con elevación de cadera']], ['Swing ruso', ['Peso muerto', 'Medio', 'Pesado']], ['Abdominales bicicleta', ['Lento', 'Constante', 'Con pausa']]] },
-      { t: 'Zona media', m: 8, tipo: 'intervalo', trab: 30, desc: 15, vueltas: 3, pausa: 0, nota: 'Respirá, no aguantes el aire.', ex: [
-        ['Hollow hold', ['Rodillas flexionadas', 'Una pierna estirada', 'Completo']], ['Perro de caza', ['Solo piernas', 'Completo', 'Con pausa']], ['Elevación de piernas', ['Una pierna', 'Dos piernas', 'Lento al bajar']]] },
-      calmaF(9)] },
+    { n: 'AMRAP, intermitente y pasadas', foco: 'Dos rondas de tres partes, 5,2 km de carrera', bloques: [
+      movil(5), runB('Run de entrada', 12, '1.200 m', '2.000 m', '2.500 m', 'Se arman dos grupos: uno arranca en el AMRAP y el otro en el intermitente. A los 10 minutos cambian.'),
+      amrap('Ronda 1: AMRAP', 10, 'Todas las vueltas posibles.', [['Desplantes', ['6', '10', '14']], ['Jumping jacks', ['15', '25', '35']], ['Plancha con remo', ['6', '10', '14']], ['Toques al costado', ['10', '16', '20']]]),
+      inter('Ronda 1: intermitente', 10, 25, 15, 1, '15 estaciones de corrido.', c('Wall ball', 'Fondos', 'Twist ruso', 'Swing ruso', 'Desplantes con core bag', 'Rueda abdominal', 'Thruster', 'Saltos al cajón', 'Push up', 'Burpee', 'Rotaciones con banda', 'Snatch con mancuerna', 'Crunch con disco', 'Estocada cruzada', 'Battle rope')),
+      { t: 'Ronda 1: pasadas', m: 11, tipo: 'emom', cada: 160, vueltas: 4, nota: 'Una pasada cada 2:40. Cuanto más rápido vuelvas, más descansás.', ex: [R('250 m', '400 m', '500 m', 'Sin correr: 90 segundos de remo o bici fuerte')] },
+      amrap('Ronda 2: AMRAP', 10, 'Antes, 3 minutos de pausa.', [['Burpee', ['4 sin salto', '6', '10']], ['Swing ruso', ['10', '15', '20']], ['Abdominales en V', ['8', '12', '16']], ['Skipping', ['20 segundos', '20 segundos', '30 segundos']]], 13),
+      inter('Ronda 2: intermitente', 10, 25, 15, 1, 'Las mismas 15, buscando más repeticiones.', c('Wall ball', 'Fondos', 'Twist ruso', 'Swing ruso', 'Desplantes con core bag', 'Rueda abdominal', 'Thruster', 'Saltos al cajón', 'Push up', 'Burpee', 'Rotaciones con banda', 'Snatch con mancuerna', 'Crunch con disco', 'Estocada cruzada', 'Battle rope')),
+      { t: 'Ronda 2: pasadas', m: 11, tipo: 'emom', cada: 160, vueltas: 4, nota: 'La última, la más rápida.', ex: [R('250 m', '400 m', '500 m', 'Sin correr: 90 segundos de remo o bici fuerte')] },
+      calma(5)] },
 
-    { n: 'Fuerza que corre', foco: 'Carga más alta y run con las piernas cansadas', bloques: [
-      calorF(13, [['Buen día con barra', '10 repeticiones sin peso, con palo']]),
-      { t: 'Fuerza', m: 18, tipo: 'emom', cada: 90, vueltas: 6, nota: 'Cada 90 segundos toca un ejercicio. Peso con el que podrías hacer 3 más.', ex: [
-        ['Sentadilla con barra', ['8 con pesa al pecho', '8 con barra', '6 con barra pesada']], ['Remo con barra', ['10 con mancuernas', '10 con barra', '8 con barra pesada']]] },
-      { t: 'Intermitente con run', m: 26, tipo: 'intervalo', trab: 45, desc: 15, vueltas: 4, pausa: 30, nota: 'Cada vuelta empieza corriendo.', ex: [
-        [RUN, ['Caminata rápida', 'Trote', 'Ritmo fuerte'], 'Sin correr: battle rope o step up continuo'], ['Desplantes', ['Con apoyo', 'Sin peso', 'Con mancuernas']], ['Flexiones de brazos', ['Manos en banco', 'Rodillas o completas', 'Completas']],
-        ['Caminata del granjero', ['Liviano', 'Medio', 'Pesado']], ['Wall ball', ['3 a 4 kg', '4 a 6 kg', '6 a 9 kg']], ['Plancha con remo', ['Plancha alta quieta', 'Peso liviano', 'Peso medio']]] },
-      { t: 'Cierre: 21, 15 y 9', m: 11, tipo: 'tiempo', vueltas: 1, tope: 10, nota: 'Primero 21 de cada uno, después 15 y después 9. En nivel inicial: 12, 9 y 6.', ex: [
-        ['Swing ruso', ['Peso muerto con pesa', 'Peso medio', 'Peso pesado']], ['Step up', ['Cajón bajo', 'Cajón medio', 'Con mancuernas']]] },
-      calmaF(9)] },
+    { n: 'Escalera de run', foco: '3, 2 y 1 km con circuito en el medio', bloques: [
+      movil(5), runB('Run 1', 17, '1.800 m', '3.000 m', '3.500 m', 'El más largo, a ritmo cómodo.'),
+      inter('Circuito, vuelta 1', 15, 30, 15, 1, 'En cada pausa no se frena: movete con lo que indica el reloj.', c('Sentadilla copa', 'Fondos', 'Swing ruso', 'Wall ball', 'Abdominal bicicleta', 'Mountain climber', 'Vitalizaciones', 'Crunch con disco', 'Pasadas de cajón', 'Rotaciones con banda', 'Push up', 'Burpee', 'Snatch con mancuerna', 'Press militar de rodillas', 'Estocadas explosivas', 'Twist ruso', 'Desplantes con curl de bíceps', 'Remo invertido'), { activa: 'Jumping jacks, Skipping, Toques al costado' }),
+      runB('Run 2', 12, '1.200 m', '2.000 m', '2.300 m', 'Un poco más rápido que el primero.'),
+      inter('Circuito, vuelta 2', 15, 30, 15, 1, 'Mismas estaciones, misma pausa activa.', c('Sentadilla copa', 'Fondos', 'Swing ruso', 'Wall ball', 'Abdominal bicicleta', 'Mountain climber', 'Vitalizaciones', 'Crunch con disco', 'Pasadas de cajón', 'Rotaciones con banda', 'Push up', 'Burpee', 'Snatch con mancuerna', 'Press militar de rodillas', 'Estocadas explosivas', 'Twist ruso', 'Desplantes con curl de bíceps', 'Remo invertido'), { activa: 'Jumping jacks, Skipping, Toques al costado' }),
+      runB('Run 3', 6, '600 m', '1.000 m', '1.200 m', 'Con todo lo que quede.'),
+      { t: 'Cierre: 21, 15 y 9', m: 9, tipo: 'tiempo', vueltas: 1, tope: 9, nota: '21 de cada uno, después 15 y después 9. En nivel inicial: 15, 12 y 9.', ex: c('Thruster', 'Burpee') },
+      calma(5)] },
 
-    { n: 'Relevos N360', foco: 'Equipos de tres o cuatro, a divertirse', bloques: [
-      calorF(12, [['Jumping jacks', '2 series de 20']]),
-      { t: 'Circuito intermitente 30 x 30', m: 28, tipo: 'intervalo', trab: 30, desc: 30, vueltas: 3, pausa: 90, nota: 'Contá tus repeticiones en la primera vuelta y tratá de igualarlas en la última.', ex: [
-        ['Thrusters', ['Con banda', 'Mancuernas livianas', 'Mancuernas medias']], ['Jalón al pecho', ['Con banda', 'Peso medio', 'Peso exigente']], ['Saltos al cajón', ['Subir caminando', 'Salto bajo', 'Salto alto']], ['Battle rope', ['Suave', 'Alternada', 'Doble']],
-        ['Peso muerto con pesa rusa', ['Liviano', 'Medio', 'Pesado']], ['Fondos en cajón', ['Rodillas flexionadas', 'Piernas estiradas', 'Pies elevados']], ['Mountain climbers', ['Manos en banco', 'En el piso', 'Rápido']], [REMO, ['Suave', 'Constante', 'Fuerte']]] },
-      { t: 'Relevos por equipos', m: 24, tipo: 'amrap', tope: 21, nota: 'Una persona corre, el resto del equipo suma en las otras postas. Al volver, cambian. Gana el equipo con más vueltas.', ex: [
-        [RUN, ['150 m', '300 m', '400 m'], 'Sin correr: 15 calorías de remo o bici para dar el relevo'], ['Wall ball', ['8', '12', '15']], ['Caminata del granjero', ['20 m liviano', '40 m medio', '40 m pesado']], ['Abdominales cortos', ['10', '15', '20']]] },
-      calmaF(10)] },
+    { n: 'Relevos de a tres', foco: 'Uno corre, dos trabajan', bloques: [
+      movil(5), runB('Run de entrada', 12, '1.200 m', '2.000 m', '2.500 m', 'Se arman equipos de tres, mezclando niveles.'),
+      inter('Circuito: 12 estaciones', 25, 40, 20, 2, 'Todo el equipo arranca junto, en estaciones seguidas.', c('Wall ball', 'Remo invertido', 'Desplantes con core bag', 'Battle rope', 'Rueda abdominal', 'Clean y press', 'Pasadas de cajón', 'Fondos', 'Swing americano', 'Plancha lateral', 'Devil press', 'Ski con bandas')),
+      amrap('Relevos', 28, 'Uno corre y los otros dos avanzan en la lista, en orden. Cuando vuelve el que corre, sale otro. Se suman las repeticiones del equipo.', [
+        R('250 m', '400 m', '500 m', 'Sin correr: 20 calorías de remo o bici para dar el relevo'), p('Wall ball', 30, 50, 60), p('Burpee', 15, 25, 35), ['Granjero', ['80 m con 2 x 12 kg', '120 m, M 2 x 16 kg, V 2 x 24 kg', '160 m, M 2 x 24 kg, V 2 x 32 kg']], p('Abdominales en V', 30, 50, 60), p('Swing ruso', 40, 60, 80)], 31),
+      calma(5)] },
 
-    { n: 'La grande', foco: 'La clase más larga del ciclo: medí cuánto mejoraste', bloques: [
-      calorF(13, [['Plancha alta', '2 series de 30 segundos']]),
-      { t: 'Circuito intermitente 40 x 20', m: 29, tipo: 'intervalo', trab: 40, desc: 20, vueltas: 3, pausa: 120, nota: 'Las estaciones de la primera semana, ahora con más trabajo y menos pausa.', ex: [
-        ['Sentadilla copa', ['Sin peso, a un banco', 'Con pesa rusa', 'Pesada, pausa abajo']], ['Remo TRX', ['Más parado', '45 grados', 'Casi horizontal']], ['Step up', ['Cajón bajo', 'Cajón medio', 'Con mancuernas']], ['Press de hombros', ['Con banda', 'Con mancuernas', 'Push press']],
-        ['Swing ruso', ['Peso muerto con pesa', 'Swing liviano', 'Swing pesado']], ['Mountain climbers', ['Manos en banco', 'En el piso', 'Rápido']], [REMO, ['Suave', 'Constante', 'Fuerte']], ['Bicho muerto', ['Solo piernas', 'Brazo y pierna', 'Con peso']]] },
-      { t: 'El desafío', m: 27, tipo: 'tiempo', vueltas: 4, tope: 24, nota: 'Anotá tu tiempo: lo repetimos en el próximo ciclo.', ex: [
-        [RUN, ['150 m', '300 m', '400 m'], 'Sin correr: 2 minutos de remo, bici o elíptico'], ['Burpees', ['5 con manos en banco', '8', '10']], ['Swing ruso', ['12 peso muerto', '15', '20']], ['Sentadilla aérea', ['10', '15', '20']]] },
-      { t: 'Zona media', m: 7, tipo: 'intervalo', trab: 40, desc: 20, vueltas: 2, pausa: 0, nota: 'Últimos minutos: prolijo.', ex: [
-        ['Plancha frontal', ['Rodillas apoyadas', 'Completa', 'Con toque de hombros']], ['Twist ruso', ['Pies apoyados', 'Con peso', 'Pies en el aire']], ['Superman', ['Alternado', 'Completo', 'Con pausa']]] },
-      calmaF(10)] },
+    { n: 'Desafío N360', foco: '20 estaciones, 3 vueltas. La más dura del ciclo', bloques: [
+      movil(5), runB('Run de entrada', 3, '300 m', '500 m', '600 m', 'Corto y para arriba.'),
+      inter('Circuito: 20 estaciones', 69, 40, 20, 3, 'Contá tus wall balls en cada vuelta: la meta es que no bajen.', c('Ski con bandas', 'Desplantes con core bag', 'Plancha frontal', 'Swing ruso', 'Rueda abdominal', 'Thruster', 'Pasadas de cajón', 'Push up', 'Burpee', 'Remo invertido', 'Wall ball', 'Snatch con mancuerna', 'Twist ruso', 'Fondos', 'Caminata en estocada', 'Press Arnold', 'Crunch con disco', 'Battle rope', 'Granjero', 'Remo ergómetro'), conRun('300 m', '500 m', '600 m', 3)),
+      calma(5)] },
   ]
 
   /* ───────── HYROX ───────── */
-  const calorH = { t: 'Entrada en calor', m: 9, tipo: 'libre', nota: 'Terminala con ganas de arrancar.', ex: [
-    ['Trote', '3 a 4 minutos, de suave a medio'], ['El mejor estiramiento del mundo', '4 por lado'], ['Sentadilla aérea', '15 repeticiones'], ['Run', '3 aceleraciones de 40 metros']] }
-  const calmaH = { t: 'Vuelta a la calma', m: 5, tipo: 'libre', nota: 'No cortes de golpe.', ex: [['Caminata', '2 minutos'], ['Estiramiento de psoas', '45 segundos por lado']] }
+  const calorH = { t: 'Entrada en calor', m: 6, tipo: 'libre', nota: 'Llegá 5 minutos antes si necesitás más movilidad.', ex: [['Trote', '3 minutos'], ['El mejor estiramiento del mundo', '4 por lado'], ['Run', '3 aceleraciones de 60 metros']] }
+  const calmaH = { t: 'Vuelta a la calma', m: 4, tipo: 'libre', nota: 'No cortes de golpe.', ex: [['Caminata', '2 minutos'], ['Estiramiento de psoas', '45 segundos por lado']] }
   const s = (n, foco, ...b) => ({ n, foco, bloques: [calorH, ...b, calmaH] })
-  const run = (a, b, c) => [RUN, [a + ' m', b + ' m', c + ' m'], 'Si no podés correr: la misma distancia en remo o el doble en bici']
-  const pesoWB = ['3 a 4 kg', 'M 4 kg, V 6 kg', 'M 6 kg, V 9 kg']
-  const wb = (a, b, c) => [WB, [a + ' con ' + pesoWB[0], b + ' con ' + pesoWB[1], c + ' con ' + pesoWB[2]]]
-  const remo = (a, b, c) => [REMO, [a + ' m', b + ' m', c + ' m'], 'Si el remo está ocupado: bici el mismo tiempo']
-  const ski = (a, b, c) => [SKI, [a + ' m', b + ' m', c + ' m'], sinSki]
-  const emp = (a, b, c) => [EMP, [a + ' m, trineo liviano', b + ' m, peso medio', c + ' m, cerca del peso de carrera'], sinTri]
-  const arr = (a, b, c) => [ARR, [a + ' m, trineo liviano', b + ' m, peso medio', c + ' m, cerca del peso de carrera'], sinSoga]
-  const bbj = (a, b, c) => [BBJ, [a + ' m, paso en vez de salto', b + ' m', c + ' m']]
-  const gr = (a, b, c) => [GR, [a + ' m, 2 pesas livianas', b + ' m, M 2 x 16 kg, V 2 x 24 kg', c + ' m, M 2 x 24 kg, V 2 x 32 kg']]
-  const lun = (a, b, c) => [LUN, [a + ' m sin peso', b + ' m, M 10 kg, V 20 kg', c + ' m, M 20 kg, V 30 kg']]
-  const rota = 'Si son varios, cada persona arranca en una estación distinta y sigue la ronda. '
+  const q = (n, alt, w) => (a, b, d) => { const e = [n, [a, b, d].map((x, i) => x + (w ? ', ' + w[i] : ''))]; if (alt) e.push(alt); return e }
+  const run = q('Run', 'Si no podés correr: la misma distancia en remo o el doble en bici')
+  const wb = q('Wall ball', '', ['4 kg', 'M 4 kg, V 6 kg', 'M 6 kg, V 9 kg'])
+  const wb9 = q('Wall ball', '', ['4 kg', 'M 6 kg, V 9 kg', '9 kg'])
+  const remo = q('Remo ergómetro', 'Si el remo está ocupado: bici fuerte el mismo tiempo'), ski = q('SkiErg', 'Sin SkiErg: 30 slams con pelota cada 500 m')
+  const emp = q('Empuje de trineo', 'Sin trineo: hack invertida, 20 repeticiones pesadas cada 25 m', ['liviano', 'M 75 kg, V 125 kg', 'M 102 kg, V 152 kg'])
+  const arr = q('Arrastre de trineo', 'Sin trineo: remo con barra, 20 repeticiones cada 25 m', ['liviano', 'M 55 kg, V 80 kg', 'M 78 kg, V 103 kg'])
+  const bbj = q('Burpee con salto largo'), gr = q('Granjero', '', ['2 x 12 kg', 'M 2 x 16 kg, V 2 x 24 kg', 'M 2 x 24 kg, V 2 x 32 kg'])
+  const lun = q('Zancadas con bolsa', '', ['sin peso', 'M 10 kg, V 20 kg', 'M 20 kg, V 30 kg']), bur = q('Burpee')
+  const sna = q('Snatch con mancuerna', '', ['8 kg', 'M 10 kg, V 15 kg', 'M 15 kg, V 22 kg']), thr = q('Thruster', '', ['2 x 5 kg', '2 x 8 kg', '2 x 12 kg'])
+  const cj = q('Clean y press', '', ['barra sola', 'M barra + 5 kg por lado, V barra + 10 kg por lado', 'M barra + 10 kg por lado, V barra + 15 kg por lado']), hack = q('Hack invertida', '', ['60 kg', 'M 80 kg, V 120 kg', 'M 100 kg, V 150 kg'])
+  const cajon = q('Pasadas de cajón'), hrpu = q('Push up con despegue de manos'), dom = q('Dominadas', 'Con banda, o jalón al pecho')
+  const T = (t, vueltas, tope, nota, ...ex) => ({ t, m: tope, tipo: 'tiempo', vueltas, tope, nota, ex })
+  const S = (t, tope, nota, ...ex) => ({ t, m: tope, tipo: 'simulacro', tope, nota, ex })
+  const E = (t, m, cada, vueltas, nota, ...ex) => ({ t, m, tipo: 'emom', cada, vueltas, nota, ex })
+  const core = (m, v) => inter('Zona media', m, 40, 15, v, 'Sin perder la posición.', c('Plancha frontal', 'Abdominales en V', 'Plancha lateral'))
+  const dupla = 'En duplas. El run lo hace cada uno, juntos; la estación se la reparten entre los dos. '
 
   const hyrox = [
-    { n: 'Conocé las estaciones', a: s('Primer motor', 'Aprender a dosificar',
-        { t: 'AMRAP 20', m: 21, tipo: 'amrap', tope: 20, nota: 'Ritmo parejo: la última vuelta igual que la primera.', ex: [run(200, 300, 400), wb(8, 12, 15), remo(150, 200, 250), gr(30, 40, 50)] },
-        { t: 'Zona media', m: 9, tipo: 'intervalo', trab: 40, desc: 20, vueltas: 3, pausa: 0, nota: 'Prolijo.', ex: [['Plancha frontal', 'Completa o con rodillas'], ['Bicho muerto', 'Lento'], ['Plancha lateral', 'Cambiá de lado en cada vuelta']] }),
-      b: s('Piernas y run', 'Correr después de la fuerza',
-        { t: 'Fuerza', m: 14, tipo: 'emom', cada: 90, vueltas: 4, nota: 'Peso con el que podrías hacer 3 más.', ex: [['Sentadilla con barra', ['8 con pesa al pecho', '8', '6 pesadas']], ['Peso muerto rumano', ['10 con mancuernas', '8', '8 pesadas']]] },
-        { t: '4 vueltas por tiempo', m: 21, tipo: 'tiempo', vueltas: 4, tope: 20, nota: 'Salí a correr sin parar después de las zancadas.', ex: [run(200, 400, 500), lun(10, 20, 20)] }),
-      c: s('Sábado: las 8 estaciones', 'Pasar por todas y aprender la técnica',
-        { t: 'Recorrido completo', m: 38, tipo: 'simulacro', tope: 38, nota: rota + 'Hoy importa la técnica, no el tiempo.', ex: [run(200, 300, 400), ski(200, 300, 400), emp(10, 20, 25), arr(10, 20, 25), run(200, 300, 400), bbj(10, 20, 25), remo(200, 300, 400), run(200, 300, 400), gr(50, 80, 100), lun(10, 20, 30), wb(15, 25, 35)] }) },
+    { n: 'Largada', a: s('AMRAP 30', 'Volumen desde el primer día',
+        amrap('AMRAP 30', 30, 'La última vuelta tiene que salir igual que la primera.', [run('250 m', '400 m', '500 m'), wb('12', '20', '25'), remo('200 m', '300 m', '350 m'), gr('40 m', '60 m', '80 m'), bur('6 sin salto', '10', '15')]), core(9, 3)),
+      b: s('Piernas y run', 'Correr con las piernas cargadas',
+        E('Fuerza', 16, 95, 5, 'Peso con el que podrías hacer 2 más.', ['Sentadilla con barra', ['8', '8 pesadas', '6 muy pesadas']], ['Peso muerto rumano', ['10', '8 pesadas', '8 muy pesadas']]),
+        T('5 vueltas por tiempo', 5, 28, 'Soltá la bolsa y ya estás corriendo.', run('300 m', '500 m', '600 m'), lun('15 m', '30 m', '30 m'), bur('6 sin salto', '12', '15'))),
+      c: s('Sábado: duplas, las 8 estaciones', '4 km de run y cantidades entre los dos',
+        S('Hyrox en duplas', 50, dupla + 'Si son muchas, larguen en estaciones distintas.', run('300 m', '500 m', '500 m'), ski('500 m', '1000 m', '1200 m'), run('300 m', '500 m', '500 m'), emp('25 m', '50 m', '75 m'), run('300 m', '500 m', '500 m'), hrpu('30 con rodillas', '60', '80'), run('300 m', '500 m', '500 m'), bbj('20 m', '60 m', '80 m'), run('300 m', '500 m', '500 m'), remo('500 m', '1000 m', '1200 m'), run('300 m', '500 m', '500 m'), gr('150 m', '300 m', '300 m'), run('300 m', '500 m', '500 m'), lun('60 m', '120 m', '120 m'), run('300 m', '500 m', '500 m'), wb9('60', '100', '120'))) },
 
-    { n: 'Sumamos volumen', a: s('Metas de remo y pelota', 'Cumplir cantidades',
-        { t: 'Metas del día', m: 33, tipo: 'tiempo', vueltas: 1, tope: 32, nota: 'Partí las repeticiones como quieras, pero no pases al siguiente sin terminar.', ex: [remo(600, 1000, 1200), wb(30, 50, 70), run(600, 1000, 1200), ['Snatch con mancuerna', ['20 livianos', '40 medios', '50 pesados']], remo(400, 600, 800)] }),
-      b: s('Cinta y zancadas', 'Cambios de ritmo',
-        { t: 'Run por tramos', m: 16, tipo: 'intervalo', trab: 90, desc: 60, vueltas: 6, pausa: 0, nota: 'En cinta o afuera. Fuerte pero controlado.', ex: [[RUN, ['Trote', 'Ritmo de 5 km', 'Más rápido que 5 km'], 'Si no podés correr: remo fuerte']] },
-        { t: 'AMRAP 14', m: 15, tipo: 'amrap', tope: 14, nota: 'Sin sentarte entre ejercicios.', ex: [lun(10, 15, 20), ['Burpees', ['5 con manos en banco', '8', '10']], ['Remo TRX', ['8', '12', '15']]] }),
-      c: s('Sábado: cuarto de Hyrox', 'Correr entre estaciones',
-        { t: 'Simulacro corto', m: 40, tipo: 'simulacro', tope: 40, nota: rota + 'Un cuarto de cada estación en nivel inicial, media en nivel fuerte.', ex: [run(250, 400, 500), ski(250, 400, 500), run(250, 400, 500), emp(12, 20, 25), run(250, 400, 500), remo(250, 400, 500), run(250, 400, 500), gr(50, 80, 100), run(250, 400, 500), wb(20, 35, 50)] }) },
+    { n: 'Cantidades', a: s('Las metas', 'Lista larga, de arriba a abajo',
+        T('Metas del día', 1, 42, 'Partí las series antes de fundirte. No se pasa al siguiente sin terminar.', remo('800 m', '1500 m', '2000 m'), wb('50', '100', '100'), run('800 m', '1500 m', '2000 m'), sna('40', '80', '100'), bbj('20 m', '40 m', '60 m'), run('400 m', '1000 m', '1000 m'))),
+      b: s('Series y AMRAP', 'Velocidad y después aguante',
+        inter('Run por tramos', 24, 120, 60, 8, 'En cinta o afuera. Los 8 a la misma velocidad.', [['Run', ['Trote alegre', 'Ritmo de 5 km', 'Más rápido que 5 km'], 'Si no podés correr: remo fuerte']]),
+        amrap('AMRAP 18', 18, 'Sin sentarte.', [lun('10 m', '20 m', '20 m'), bur('6 sin salto', '10', '12'), dom('4', '6', '10'), ['Swing ruso', ['12', '20', '25']]])),
+      c: s('Sábado: cada uno la suya', '6 runs de 600 y 6 estaciones, individual',
+        S('Individual', 50, 'Todo se hace solo. Medí el primer run: el último tiene que parecerse.', run('300 m', '600 m', '700 m'), remo('300 m', '600 m', '750 m'), run('300 m', '600 m', '700 m'), bbj('15 m', '40 m', '50 m'), run('300 m', '600 m', '700 m'), gr('80 m', '150 m', '200 m'), run('300 m', '600 m', '700 m'), thr('20', '40', '50'), run('300 m', '600 m', '700 m'), lun('20 m', '60 m', '80 m'), run('300 m', '600 m', '700 m'), wb9('30', '60', '75'))) },
 
-    { n: 'Piernas de acero', a: s('Minuto a minuto', 'Trabajar con reloj',
-        { t: 'EMOM 24', m: 25, tipo: 'emom', cada: 60, vueltas: 6, nota: 'Terminá cada minuto con al menos 15 segundos de descanso. Si no llegás, bajá repeticiones.', ex: [remo(120, 160, 200), wb(8, 12, 15), ['Burpees', ['4', '7', '10']], ['Swing ruso', ['10', '15', '18']]] },
-        { t: 'Run final', m: 8, tipo: 'tiempo', vueltas: 1, tope: 8, nota: 'De menor a mayor velocidad.', ex: [run(600, 1000, 1500)] }),
-      b: s('Empuje y arrastre', 'Preparar el trineo',
-        { t: 'Fuerza', m: 18, tipo: 'emom', cada: 90, vueltas: 4, nota: 'Movimiento firme, sin tirones.', ex: [['Prensa', ['12', '10', '8 pesadas']], ['Remo con barra', ['10 con mancuernas', '10', '8 pesadas']], ['Hip Thrust', ['12', '10', '8 pesadas']]] },
-        { t: '5 vueltas por tiempo', m: 19, tipo: 'tiempo', vueltas: 5, tope: 18, nota: 'El run sale con las piernas cargadas: esa es la idea.', ex: [emp(10, 15, 20), arr(10, 15, 20), run(150, 200, 300)] }),
-      c: s('Sábado: relevos en parejas', 'Compartir estaciones, correr juntos',
-        { t: 'Hyrox en parejas', m: 44, tipo: 'simulacro', tope: 44, nota: rota + 'El run lo hacen juntos. La estación se la reparten como quieran.', ex: [run(300, 500, 600), ski(400, 700, 1000), run(300, 500, 600), emp(20, 35, 50), run(300, 500, 600), bbj(20, 50, 80), run(300, 500, 600), remo(400, 700, 1000), run(300, 500, 600), lun(30, 60, 100), wb(40, 70, 100)] }) },
+    { n: 'Pesado', a: s('Minuto a minuto', '35 minutos contra el reloj',
+        E('EMOM 35', 35, 60, 7, 'El quinto minuto es descanso. Si no llegás, sacá 2 repeticiones y no pares.', remo('130 m', '200 m', '230 m'), wb('10', '18', '22'), bur('6 sin salto', '12', '15'), ['Swing ruso', ['12', '20', '25']], ['Caminata', 'Descanso']), T('Run final', 1, 8, 'De menor a mayor.', run('800 m', '1500 m', '1700 m'))),
+      b: s('Trineo', 'Empuje, arrastre y salir corriendo',
+        E('Fuerza', 16, 95, 5, 'Firme, sin tirones.', ['Hack invertida', ['12', '10 pesadas', '8 muy pesadas']], ['Remo con barra', ['12', '10 pesadas', '8 muy pesadas']]),
+        T('6 vueltas por tiempo', 6, 29, 'El run sale trabado: de eso se trata.', emp('10 m', '20 m', '25 m'), arr('10 m', '20 m', '25 m'), run('200 m', '400 m', '400 m'))),
+      c: s('Sábado: duplas pesadas', 'Más carga, runs que se acortan',
+        S('Duplas con carga', 50, dupla, run('400 m', '700 m', '700 m'), hack('30', '50', '60'), run('400 m', '700 m', '700 m'), lun('60 m', '100 m', '120 m'), run('400 m', '700 m', '700 m'), cj('40', '80', '90'), run('300 m', '500 m', '700 m'), bbj('40 m', '80 m', '100 m'), run('200 m', '400 m', '400 m'), thr('40', '70', '80'), run('200 m', '400 m', '400 m'), gr('150 m', '300 m', '300 m'), run('200 m', '400 m', '400 m'), wb9('60', '100', '120'))) },
 
-    { n: 'Semana de descarga', a: s('Aeróbico cómodo', 'Recuperar sin parar',
-        { t: 'Motor suave', m: 31, tipo: 'intervalo', trab: 280, desc: 20, vueltas: 2, pausa: 0, nota: 'Tenés que poder hablar todo el tiempo.', ex: [[RUN, ['Caminata y trote', 'Trote', 'Trote'], 'Si no podés correr: elíptico'], [REMO, 'Suave y largo'], ['Bicicleta fija', 'Suave']] }),
-      b: s('Técnica y movilidad', 'Pulir detalles',
-        { t: 'Técnica', m: 18, tipo: 'emom', cada: 60, vueltas: 4, nota: 'Pocas repeticiones, muy bien hechas.', ex: [wb(6, 8, 10), ['Snatch con mancuerna', ['6', '8', '8']], lun(8, 10, 10), remo(100, 120, 150)] },
-        { t: 'Movilidad', m: 12, tipo: 'libre', nota: '2 vueltas lentas.', ex: [['Movilidad de cadera 90/90', '8 por lado'], ['Libro abierto', '8 por lado'], ['Movilidad de tobillo', '10 por lado'], ['Gato camello', '10']] }),
-      c: s('Sábado: prueba de control', 'Corto y medible',
-        { t: 'El test N360', m: 32, tipo: 'simulacro', tope: 32, nota: 'Lo volvemos a hacer más adelante: guardá tu tiempo.', ex: [run(400, 800, 1000), remo(300, 500, 500), wb(20, 40, 50), run(400, 800, 1000), gr(50, 100, 100), lun(20, 40, 50), run(400, 800, 1000)] }) },
+    { n: 'Bajar para subir', a: s('Motor largo', 'Semana con menos impacto, pero no fácil',
+        inter('Motor', 36, 340, 20, 2, 'Parejo y sin parar: tenés que poder decir una frase corta.', [['Run', ['Trote y caminata', 'Trote', 'Trote'], 'Si no podés correr: elíptico'], ['Remo ergómetro', 'Largo y constante'], ['Bicicleta fija', 'Constante']])),
+      b: s('Técnica bajo reloj', 'Pocas repeticiones, perfectas',
+        E('EMOM 24', 24, 60, 6, 'Prolijo.', wb('10', '15', '18'), sna('6', '10', '12'), lun('10 m', '15 m', '15 m'), remo('120 m', '180 m', '200 m')), T('Run', 1, 15, 'Suave y sin mirar el reloj.', run('1500 m', '2500 m', '3000 m'))),
+      c: s('Sábado: test N360', 'Tu marca del ciclo, individual',
+        S('El test', 42, 'Se repite en el próximo ciclo. Guardá tu tiempo.', run('500 m', '1000 m', '1000 m'), remo('500 m', '1000 m', '1000 m'), run('500 m', '1000 m', '1000 m'), bur('25 sin salto', '50', '60'), run('500 m', '1000 m', '1000 m'), wb('40', '75', '100'), run('500 m', '1000 m', '1000 m'))) },
 
-    { n: 'Correr cansado', a: s('Doble AMRAP', 'Dos esfuerzos con pausa en el medio',
-        { t: 'AMRAP 12, primera parte', m: 15, tipo: 'amrap', tope: 12, nota: 'Después descansá 3 minutos.', ex: [run(200, 300, 400), wb(10, 15, 20)] },
-        { t: 'AMRAP 12, segunda parte', m: 13, tipo: 'amrap', tope: 12, nota: 'Buscá sostener el ritmo de la primera.', ex: [remo(200, 250, 300), bbj(5, 10, 15), ['Swing ruso', ['10', '15', '20']]] }),
-      b: s('Miles con castigo', 'Run a ritmo de carrera',
-        { t: '3 vueltas por tiempo', m: 34, tipo: 'tiempo', vueltas: 3, tope: 33, nota: 'Corré los tres tramos al mismo ritmo.', ex: [run(400, 800, 1000), lun(15, 25, 25), wb(12, 20, 25)] }),
-      c: s('Sábado: la primera mitad', 'Las 4 primeras estaciones, en orden de carrera',
-        { t: 'Media carrera A', m: 45, tipo: 'simulacro', tope: 45, nota: 'Mismo orden que la competencia. En nivel fuerte, distancias reales.', ex: [run(400, 700, 1000), ski(400, 700, 1000), run(400, 700, 1000), emp(20, 35, 50), run(400, 700, 1000), arr(20, 35, 50), run(400, 700, 1000), bbj(20, 50, 80)] }) },
+    { n: 'Correr cansado', a: s('Triple AMRAP', 'Tres esfuerzos de 11 minutos',
+        amrap('AMRAP 1', 11, 'Después, 2 minutos de pausa.', [run('200 m', '400 m', '400 m'), wb('12', '20', '25')], 13), amrap('AMRAP 2', 11, 'Después, 2 minutos de pausa.', [remo('200 m', '300 m', '350 m'), bbj('8 m', '15 m', '20 m'), ['Swing ruso', ['12', '20', '25']]], 13), amrap('AMRAP 3', 11, 'El último: vaciá el tanque.', [run('200 m', '400 m', '400 m'), sna('8', '14', '20')])),
+      b: s('Miles con castigo', '4 km a ritmo de carrera',
+        T('4 vueltas por tiempo', 4, 42, 'Los cuatro miles al mismo ritmo.', run('500 m', '1000 m', '1000 m'), lun('15 m', '25 m', '30 m'), wb('15', '25', '30'))),
+      c: s('Sábado: la primera mitad real', '4 km y las 4 primeras estaciones completas',
+        S('Media carrera A', 50, 'Mismo orden y mismas distancias que la competencia. Individual.', run('500 m', '1000 m', '1000 m'), ski('500 m', '1000 m', '1000 m'), run('500 m', '1000 m', '1000 m'), emp('25 m', '50 m', '50 m'), run('500 m', '1000 m', '1000 m'), arr('25 m', '50 m', '50 m'), run('500 m', '1000 m', '1000 m'), bbj('30 m', '80 m', '80 m'))) },
 
-    { n: 'Agarre y pulmones', a: s('Metas grandes', 'Acumular repeticiones',
-        { t: 'Metas del día', m: 36, tipo: 'tiempo', vueltas: 1, tope: 35, nota: 'Cada vez que cortes la serie, respirá 3 veces y seguí.', ex: [run(400, 800, 1000), wb(40, 60, 80), gr(80, 150, 200), ['Snatch con mancuerna', ['24', '40', '60']], remo(500, 800, 1000), ['Burpees', ['12', '20', '30']]] }),
-      b: s('Series de cinta', 'Velocidad con recuperación corta',
-        { t: 'Run por tramos', m: 20, tipo: 'intervalo', trab: 120, desc: 60, vueltas: 6, pausa: 0, nota: 'Si perdés la postura, bajá la velocidad.', ex: [[RUN, ['Trote alegre', 'Ritmo de 5 km', 'Más rápido que 5 km'], 'Si no podés correr: remo fuerte']] },
-        { t: 'Agarre', m: 14, tipo: 'amrap', tope: 13, nota: 'Pesado y sin apuro.', ex: [gr(30, 40, 50), ['Remo con mancuernas', ['10', '12', '12']], ['Colgado en barra', ['10 segundos', '20 segundos', '30 segundos']]] }),
-      c: s('Sábado: la segunda mitad', 'Las 4 últimas estaciones, en orden de carrera',
-        { t: 'Media carrera B', m: 45, tipo: 'simulacro', tope: 45, nota: 'Es la parte donde se define la carrera. En nivel fuerte, distancias reales.', ex: [run(400, 700, 1000), remo(400, 700, 1000), run(400, 700, 1000), gr(80, 150, 200), run(400, 700, 1000), lun(30, 60, 100), run(400, 700, 1000), wb(30, 60, 100)] }) },
+    { n: 'Agarre y pulmones', a: s('Metas grandes', 'La lista más larga',
+        T('Metas del día', 1, 45, 'Cada vez que cortes la serie: 3 respiraciones y seguís.', run('500 m', '1000 m', '1000 m'), wb('50', '100', '120'), gr('100 m', '200 m', '300 m'), sna('30', '60', '80'), remo('500 m', '1000 m', '1000 m'), bur('25 sin salto', '50', '60'), run('500 m', '1000 m', '1000 m'))),
+      b: s('Series cortas y agarre', 'Velocidad con poca pausa',
+        inter('Run por tramos', 23, 90, 45, 10, 'Si se cae la postura, bajá la velocidad y no la cantidad.', [['Run', ['Trote alegre', 'Más rápido que 5 km', 'Ritmo de 3 km'], 'Si no podés correr: remo fuerte']]),
+        amrap('AMRAP 18: agarre', 18, 'Sin apoyar en el medio del recorrido.', [gr('40 m', '60 m', '80 m'), ['Remo con barra', ['10', '15', '20']], cajon('10', '16', '20'), ['Colgado de la barra', ['10 segundos', '20 segundos', '30 segundos']]])),
+      c: s('Sábado: la segunda mitad real', '4 km y las 4 últimas estaciones completas',
+        S('Media carrera B', 50, 'Donde se define la carrera. Individual y con distancias oficiales.', run('500 m', '1000 m', '1000 m'), remo('500 m', '1000 m', '1000 m'), run('500 m', '1000 m', '1000 m'), gr('100 m', '200 m', '200 m'), run('500 m', '1000 m', '1000 m'), lun('40 m', '100 m', '100 m'), run('500 m', '1000 m', '1000 m'), wb('50', '100', '100'))) },
 
-    { n: 'Ritmo de carrera', a: s('Chipper', 'Bajar una lista larga',
-        { t: 'Lista por tiempo', m: 34, tipo: 'tiempo', vueltas: 1, tope: 33, nota: 'Empezá más lento de lo que te pide el cuerpo.', ex: [ski(300, 500, 700), wb(20, 40, 50), run(300, 500, 800), lun(20, 30, 40), run(300, 500, 800), ['Burpees', ['10', '20', '25']], remo(300, 500, 700)] }),
-      b: s('Trineo y run', 'Transiciones rápidas',
-        { t: '6 vueltas por tiempo', m: 28, tipo: 'tiempo', vueltas: 6, tope: 27, nota: 'Soltá el trineo y ya estás corriendo.', ex: [emp(10, 15, 20), run(200, 300, 400), wb(6, 10, 12)] },
-        { t: 'Zona media', m: 6, tipo: 'intervalo', trab: 40, desc: 20, vueltas: 2, pausa: 0, nota: 'Cierre.', ex: [['Plancha frontal', 'Firme'], ['Superman', 'Con pausa'], ['Twist ruso', 'Con peso']] }),
-      c: s('Sábado: equipos de cuatro', 'Relevos con todas las estaciones',
-        { t: 'Relevo Hyrox', m: 44, tipo: 'simulacro', tope: 44, nota: 'Por equipos: cada tramo lo hace una persona y pasa la posta. Quien espera, camina o alienta. Si vas solo, usá el nivel inicial.', ex: [run(200, 400, 600), ski(250, 700, 1000), run(200, 400, 600), emp(15, 35, 50), run(200, 400, 600), arr(15, 35, 50), run(200, 400, 600), bbj(10, 50, 80), run(200, 400, 600), remo(250, 700, 1000), run(200, 400, 600), gr(50, 150, 200), lun(15, 60, 100), wb(20, 70, 100)] }) },
+    { n: 'Ritmo de carrera', a: s('Lista con run', 'Un run entre cada estación',
+        T('Lista por tiempo', 1, 43, 'Empezá más lento de lo que te pide el cuerpo.', ski('400 m', '800 m', '1000 m'), run('250 m', '500 m', '600 m'), wb('30', '60', '75'), run('250 m', '500 m', '600 m'), lun('30 m', '60 m', '80 m'), run('250 m', '500 m', '600 m'), bur('20 sin salto', '40', '50'), run('250 m', '500 m', '600 m'), remo('400 m', '800 m', '1000 m'))),
+      b: s('Trineo y run', 'Ocho vueltas sin pausa',
+        T('8 vueltas por tiempo', 8, 38, 'Transición cero.', emp('10 m', '15 m', '25 m'), run('200 m', '300 m', '400 m'), wb('8', '12', '15')), core(6, 2)),
+      c: s('Sábado: otras 8 estaciones', 'Menos run, más trabajo. En duplas',
+        S('Duplas N360', 50, dupla + 'Hoy no son las estaciones clásicas.', run('200 m', '300 m', '400 m'), dom('20', '50', '60'), run('200 m', '300 m', '400 m'), ['Devil press', ['24 con 5 kg', '50, M 8 kg, V 12 kg', '60, M 12 kg, V 15 kg']], run('200 m', '300 m', '400 m'), cajon('50', '100', '120'), run('200 m', '300 m', '400 m'), hack('30', '70', '80'), run('200 m', '300 m', '400 m'), ['Slam con pelota', ['50 con 4 kg', '100 con 6 kg', '120 con 9 kg']], run('200 m', '300 m', '400 m'), cj('40', '80', '90'), run('200 m', '300 m', '400 m'), hrpu('40 con rodillas', '80', '100'), run('200 m', '300 m', '400 m'), bbj('40 m', '100 m', '120 m'))) },
 
-    { n: 'Gran simulacro', a: s('Activación con chispa', 'Llegar entero al sábado',
-        { t: 'AMRAP 16', m: 17, tipo: 'amrap', tope: 16, nota: 'Al 70 %. Guardá energía.', ex: [run(200, 300, 300), wb(8, 10, 12), remo(150, 200, 200)] },
-        { t: 'Zona media', m: 9, tipo: 'intervalo', trab: 30, desc: 30, vueltas: 3, pausa: 0, nota: 'Tranquilo.', ex: [['Plancha frontal', 'Firme'], ['Perro de caza', 'Lento'], ['Puente de glúteos', 'Con pausa arriba']] }),
-      b: s('Repaso corto', 'Tocar cada estación y listo',
-        { t: 'Repaso', m: 21, tipo: 'emom', cada: 60, vueltas: 4, nota: 'Ritmo de carrera, dosis cortas.', ex: [ski(100, 120, 150), emp(8, 10, 10), remo(100, 150, 180), lun(8, 10, 12), wb(6, 10, 12)] },
-        { t: 'Movilidad', m: 10, tipo: 'libre', nota: 'Llegá suelto al sábado.', ex: [['Movilidad de cadera 90/90', '8 por lado'], ['Estiramiento de psoas', '45 segundos por lado'], ['Movilidad de tobillo', '10 por lado']] }),
-      c: s('Sábado: medio Hyrox', 'Las 8 estaciones y los 8 runs, a la mitad',
-        { t: 'Medio Hyrox', m: 46, tipo: 'simulacro', tope: 46, nota: 'Si son muchos, larguen en dos tandas. Es la mitad exacta de una carrera en nivel medio y fuerte. Guardá tu marca.', ex: [run(250, 500, 500), ski(250, 500, 500), run(250, 500, 500), emp(12, 25, 25), run(250, 500, 500), arr(12, 25, 25), run(250, 500, 500), bbj(15, 40, 40), run(250, 500, 500), remo(250, 500, 500), run(250, 500, 500), gr(50, 100, 100), run(250, 500, 500), lun(20, 50, 50), run(250, 500, 500), wb(20, 50, 50)] }) },
+    { n: 'Gran simulacro', a: s('Activación con chispa', 'Intenso pero corto: el sábado es lo que importa',
+        amrap('AMRAP 24', 24, 'Al 80 %. Guardate algo.', [run('200 m', '400 m', '400 m'), wb('10', '15', '20'), remo('150 m', '250 m', '300 m'), bur('5 sin salto', '8', '10')]), core(9, 3)),
+      b: s('Repaso de carrera', 'Tocar cada estación a ritmo real',
+        E('Repaso', 30, 60, 5, 'Dosis cortas, ritmo de carrera.', ski('120 m', '180 m', '200 m'), emp('8 m', '12 m', '15 m'), remo('130 m', '200 m', '220 m'), lun('10 m', '15 m', '18 m'), wb('10', '15', '18'), run('120 m', '180 m', '200 m')),
+        { t: 'Movilidad', m: 8, tipo: 'libre', nota: 'Llegá suelto al sábado.', ex: [['Movilidad de cadera 90/90', '8 por lado'], ['Estiramiento de psoas', '45 segundos por lado'], ['Movilidad de tobillo', '10 por lado']] }),
+      c: s('Sábado: medio Hyrox', '8 runs y 8 estaciones, individual',
+        S('Medio Hyrox', 50, 'La mitad exacta de una carrera. Si son muchos, larguen en dos tandas. Guardá tu marca.', run('250 m', '500 m', '500 m'), ski('250 m', '500 m', '500 m'), run('250 m', '500 m', '500 m'), emp('12 m', '25 m', '25 m'), run('250 m', '500 m', '500 m'), arr('12 m', '25 m', '25 m'), run('250 m', '500 m', '500 m'), bbj('15 m', '40 m', '40 m'), run('250 m', '500 m', '500 m'), remo('250 m', '500 m', '500 m'), run('250 m', '500 m', '500 m'), gr('50 m', '100 m', '100 m'), run('250 m', '500 m', '500 m'), lun('20 m', '50 m', '50 m'), run('250 m', '500 m', '500 m'), wb('25', '50', '50'))) },
   ]
 
   return { funcional: { inicio: '2027-01-04', semanas: funcional }, hyrox: { inicio: '2027-02-01', semanas: hyrox } }

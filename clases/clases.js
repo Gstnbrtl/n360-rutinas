@@ -15,7 +15,7 @@
   const claveMarcas = () => 'n360_clases_marcas_' + quien()
 
   let borrador = null, tocado = false
-  let clase = 'funcional', semana = 0, parte = 'c', nivel = leer('n360_clases_nivel', 0), entrenador = false, ov, rl
+  let clase = 'funcional', semana = 0, parte = 'c', nivel = leer('n360_clases_nivel', 1), entrenador = false, ov, rl
 
   /** Número de semana desde el arranque: puede ser negativo si todavía no empezó. */
   function semanaDe(c, hoy = new Date()) { return Math.round((lunes(hoy) - fecha(P[c].inicio)) / DIA / 7) }
@@ -37,9 +37,17 @@
   const idSesion = () => clase + '|' + P[clase].inicio + '|' + semana + '|' + (clase === 'hyrox' ? parte : '')
   const dosis = (e) => { const d = Array.isArray(e[1]) ? e[1][nivel] : e[1]; return /^\d+$/.test(d) ? d + ' repeticiones' : d }
 
+  /** Ejercicios que tocan en la vuelta v (con mitades, impares la A y pares la B). */
+  const deVuelta = (b, v) => { if (!b.mitades) return b.ex; const h = Math.ceil(b.ex.length / 2); return v % 2 ? b.ex.slice(0, h) : b.ex.slice(h) }
+  const activas = (b) => (b.activa || '').split(',').map((x) => x.trim()).filter(Boolean)
+
   function regla(b) {
-    if (b.tipo === 'intervalo') return `${b.trab} segundos de trabajo, ${b.desc} de descanso. ${b.vueltas} vueltas${b.pausa ? ', con ' + reloj(b.pausa) + ' entre vueltas' : ''}.`
-    if (b.tipo === 'emom') return `${b.cada === 60 ? 'Cada minuto' : 'Cada ' + b.cada + ' segundos'}, el ejercicio que sigue. ${b.vueltas} vueltas.`
+    const v = b.vueltas === 1 ? '1 vuelta' : b.vueltas + ' vueltas', una = b.ex.length === 1
+    if (b.tipo === 'intervalo') return `${b.trab} segundos de trabajo, ${b.desc} de ${b.activa ? 'pausa activa' : 'pausa'}. ${v}${b.pausa ? ', con ' + reloj(b.pausa) + ' entre vueltas' : ''}.`
+    if (b.tipo === 'emom' && una) return `Una cada ${reloj(b.cada)}. ${b.vueltas} en total.`
+    if (b.tipo === 'amrap' && una) return `${b.tope} minutos sin parar.`
+    if (b.tipo === 'tiempo' && una && b.vueltas === 1) return `Tope: ${b.tope} minutos.`
+    if (b.tipo === 'emom') return `${b.cada === 60 ? 'Cada minuto' : 'Cada ' + b.cada + ' segundos'}, el ejercicio que sigue. ${v}.`
     if (b.tipo === 'amrap') return `Todas las vueltas que puedas en ${b.tope} minutos.`
     if (b.tipo === 'tiempo') return `${b.vueltas > 1 ? b.vueltas + ' vueltas' : 'De arriba a abajo'}, lo antes posible. Tope: ${b.tope} minutos.`
     if (b.tipo === 'simulacro') return `En orden, con parciales. Tope: ${b.tope} minutos.`
@@ -127,7 +135,9 @@
       h += `<section class="cl-bl ${b.tipo === 'libre' ? '' : 'fuerte'}"><header><h3>${esc(b.t)}</h3><span>${b.m} min</span></header>`
       if (regla(b)) h += `<p class="cl-regla">${regla(b)}</p>`
       if (b.nota) h += `<p class="cl-nota">${esc(b.nota)}</p>`
-      h += '<ol>' + b.ex.map((e, j) => `<li><i>${j + 1}</i><div><b>${esc(e[0])}</b><em>${esc(dosis(e))}</em>${e[2] ? `<small>${esc(e[2])}</small>` : ''}</div>${btn3D(e[0], { i: dosis(e) })}</li>`).join('') + '</ol>'
+      h += '<ol>' + b.ex.map((e, j) => `${b.mitades && j % Math.ceil(b.ex.length / 2) === 0 ? `<li class="cl-mitad">${j ? 'Mitad B: vueltas pares' : 'Mitad A: vueltas impares'}</li>` : ''}<li><i>${j + 1}</i><div><b>${esc(e[0])}</b><em>${esc(dosis(e))}</em>${e[2] ? `<small>${esc(e[2])}</small>` : ''}</div>${btn3D(e[0], { i: dosis(e) })}</li>`).join('') + '</ol>'
+      if (b.tipo === 'intervalo' && activas(b).length) h += `<p class="cl-extra"><b>Pausa activa</b>${esc(activas(b).join(', '))}. Uno por pausa, en orden.</p>`
+      if (b.tipo === 'intervalo' && b.run) h += `<p class="cl-extra run"><b>Run al terminar cada vuelta: ${esc(b.run[nivel])}</b>${esc(b.runAlt)}</p>`
       if (BOTON[b.tipo]) h += `<button type="button" class="cl-go" data-a="reloj" data-v="${i}">${BOTON[b.tipo]}</button>`
       h += '</section>'
     })
@@ -148,7 +158,11 @@
 
   /** Minutos que dura el reloj del bloque. */
   function minutosReloj(b) {
-    if (b.tipo === 'intervalo') return ((b.trab + b.desc) * b.ex.length * b.vueltas - b.desc + b.pausa * (b.vueltas - 1)) / 60
+    if (b.tipo === 'intervalo') {
+      let n = 0
+      for (let v = 1; v <= b.vueltas; v++) n += deVuelta(b, v).length
+      return ((b.trab + b.desc) * n - b.desc + b.pausa * (b.vueltas - 1)) / 60 + (b.run ? b.runMin * b.vueltas : 0)
+    }
     if (b.tipo === 'emom') return (b.cada * b.vueltas * b.ex.length) / 60
     return b.tipo === 'libre' ? 0 : b.tope
   }
@@ -184,6 +198,9 @@
         <label class="ed-c"><span>Cómo se hace</span><select data-f="tipo">${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === b.tipo ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <div class="ed-g">${campo('Minutos en total', 'data-f="m" data-num min="1" max="120" inputmode="numeric"', b.m, 'number')}${USA[b.tipo].map((k) => campo(CAMPOS[k][0], `data-f="${k}" data-num min="${CAMPOS[k][1]}" max="${CAMPOS[k][2]}" inputmode="numeric"`, b[k], 'number')).join('')}</div>
         <label class="ed-c"><span>Indicación para la gente</span><textarea data-f="nota" rows="3" maxlength="300">${esc(b.nota)}</textarea></label>
+        ${b.tipo === 'intervalo' ? `<label class="ed-ck"><input type="checkbox" data-mit ${b.mitades ? 'checked' : ''}> Dos mitades: vueltas impares la A, pares la B</label>
+        ${campo('Pausa activa, separada por comas (opcional)', 'data-f="activa" maxlength="140" placeholder="Jumping jacks, Skipping"', b.activa || '')}
+        <fieldset class="ed-e"><legend>Run entre vueltas (opcional)</legend>${NIVELES.map((n, l) => campo(n, `data-run="${l}" maxlength="40" placeholder="Ej: 500 m"`, b.run ? b.run[l] : '')).join('')}${campo('Minutos que lleva cada run', 'data-runmin min="1" max="30" step="0.1" inputmode="decimal"', b.runMin || 3, 'number')}${campo('Para quien no corre', 'data-runalt maxlength="140"', b.runAlt || '')}</fieldset>` : ''}
         ${b.ex.map((e, j) => { const niv = Array.isArray(e[1]); return `<fieldset class="ed-e" data-e="${j}"><legend>Ejercicio ${j + 1}</legend><div class="ed-m">${bot('esubir', '&#8593;', j ? '' : 'disabled', 'Subir ejercicio')}${bot('ebajar', '&#8595;', j < b.ex.length - 1 ? '' : 'disabled', 'Bajar ejercicio')}${bot('esacar', 'Quitar', '', 'Quitar ejercicio')}</div>
           ${campo('Ejercicio', 'data-x="0" list="edNombres" maxlength="70"', e[0])}
           <label class="ed-ck"><input type="checkbox" data-niv ${niv ? 'checked' : ''}> Distinto para cada nivel</label>
@@ -207,6 +224,14 @@
         b[f] = i.value === '' || !Number.isFinite(n) ? (CAMPOS[f] ? CAMPOS[f][3] : 10) : Math.min(Number(i.max), Math.max(min, n))
       })
       USA[b.tipo].forEach((k) => { b[k] ??= CAMPOS[k][3] })
+      if (s.querySelector('[data-mit]')) {
+        b.mitades = s.querySelector('[data-mit]').checked
+        const run = [0, 1, 2].map((l) => s.querySelector(`[data-run="${l}"]`).value.trim()), uno = run[1] || run[0] || run[2]
+        // Si se completa un solo nivel, vale para todos.
+        b.run = uno ? run.map((x) => x || uno) : null
+        b.runMin = Math.min(30, Math.max(1, Number(s.querySelector('[data-runmin]').value) || 3))
+        b.runAlt = s.querySelector('[data-runalt]').value.trim()
+      }
       s.querySelectorAll('[data-e]').forEach((c) => {
         const e = b.ex[c.dataset.e], v = (q) => c.querySelector(q)?.value.trim() ?? ''
         e[0] = v('[data-x="0"]')
@@ -307,6 +332,9 @@
     d.bloques.forEach((b) => {
       b.ex = b.ex.filter((e) => e[0]).map((e) => (e[2] ? e : e.slice(0, 2)))
       Object.keys(CAMPOS).forEach((k) => { if (!USA[b.tipo].includes(k)) delete b[k] })
+      if (b.tipo !== 'intervalo' || !b.run) { delete b.run; delete b.runMin; delete b.runAlt }
+      if (b.tipo !== 'intervalo' || !b.mitades || b.ex.length < 2) delete b.mitades
+      if (b.tipo !== 'intervalo' || !b.activa) delete b.activa
       b.t ||= TIPOS[b.tipo]
       b.m = Math.max(b.m, Math.ceil(minutosReloj(b)))
     })
@@ -364,11 +392,20 @@
   function abrirReloj(b) {
     const fases = [{ f: 'listo', d: 10, e: b.ex[0], v: 1 }]
     if (b.tipo === 'intervalo' || b.tipo === 'emom') {
-      for (let v = 1; v <= b.vueltas; v++) b.ex.forEach((e, i) => {
-        const ultimo = i === b.ex.length - 1
+      const act = b.tipo === 'intervalo' ? activas(b) : []
+      let np = 0
+      for (let v = 1; v <= b.vueltas; v++) deVuelta(b, v).forEach((e, i, lista) => {
+        const ultimo = i === lista.length - 1, fin = ultimo && v === b.vueltas, sigue = ultimo ? deVuelta(b, v + 1)[0] : lista[i + 1]
         fases.push({ f: 'trabajo', d: b.tipo === 'emom' ? b.cada : b.trab, e, v })
-        if (b.tipo === 'emom' || (ultimo && v === b.vueltas)) return
-        fases.push({ f: 'descanso', d: ultimo && b.pausa ? b.desc + b.pausa : b.desc, e: ultimo ? b.ex[0] : b.ex[i + 1], v: ultimo ? v + 1 : v })
+        if (b.tipo === 'emom') return
+        if (ultimo && b.run) {
+          // El run no tiene tope: cada uno avisa cuando vuelve.
+          fases.push({ f: 'run', d: Infinity, sube: true, e: ['Run', b.run, b.runAlt], v })
+          if (!fin) fases.push({ f: 'listo', d: 15 + (b.pausa || 0), e: sigue, v: v + 1 })
+        } else if (!fin) {
+          const d = ultimo && b.pausa ? b.desc + b.pausa : b.desc
+          if (d) fases.push({ f: 'descanso', d, e: sigue, v: ultimo ? v + 1 : v, act: act.length ? act[np++ % act.length] : '' })
+        }
       })
     } else fases.push({ f: 'trabajo', d: b.tope * 60, sube: b.tipo !== 'amrap' })
     // `desde` es la hora de inicio de la fase; `pasado`, los segundos ya corridos al pausar.
@@ -404,7 +441,7 @@
     if (R.desde) R.desde = Date.now() - sobra * 1000
     const f = R.fases[R.i]
     if (!f) return terminar()
-    sonar(...(f.f === 'trabajo' ? [[880, 0, 0.5]] : [[440, 0, 0.35]]))
+    sonar(...(f.f === 'trabajo' || f.f === 'run' ? [[880, 0, 0.5]] : [[440, 0, 0.35]]))
     botones()
   }
   function terminar() {
@@ -439,7 +476,8 @@
     if (!corre) poner(R.i || R.pasado ? 'Seguir' : 'Empezar', marcha, true)
     else {
       poner('Pausa', marcha)
-      if (f.f === 'listo' || tipo === 'intervalo' || tipo === 'emom') poner('Saltar', () => { pasar(); cuadro() }, true)
+      if (f.f === 'run') poner('Ya volví', () => { pasar(); cuadro() }, true)
+      else if (f.f === 'listo' || tipo === 'intervalo' || tipo === 'emom') poner('Saltar', () => { pasar(); cuadro() }, true)
       else poner(tipo === 'simulacro' ? 'Tramo listo' : tipo === 'amrap' || R.b.vueltas > 1 ? 'Vuelta lista' : 'Terminé', sumar, true)
     }
   }
@@ -463,11 +501,12 @@
     const seg = van(), queda = Math.ceil(f.d - seg)
     if (R.desde && !f.sube && queda <= 3 && queda > 0 && queda !== R.aviso) { R.aviso = queda; sonar([660, 0, 0.12]) }
     texto('.re-arriba', porTurno ? 'Vuelta ' + f.v + ' de ' + b.vueltas : b.t)
-    texto('.re-fase', { listo: 'Preparate', trabajo: porTurno ? 'Trabajo' : 'En marcha', descanso: 'Descanso' }[f.f])
+    texto('.re-fase', f.act || { listo: 'Preparate', trabajo: porTurno ? 'Trabajo' : 'En marcha', descanso: 'Descanso', run: 'A correr' }[f.f])
     texto('.re-num', f.sube ? reloj(seg) : porTurno || f.f === 'listo' ? (queda > 99 ? reloj(queda) : String(queda)) : reloj(queda))
     let e = f.e, sig = ''
-    if (porTurno && f.f === 'trabajo') { const n = R.fases[R.i + 1]; sig = n ? 'Después: ' + n.e[0] : 'Es el último' }
+    if (porTurno && f.f === 'trabajo') { const n = R.fases[R.i + 1]; sig = n ? 'Después: ' + (n.f === 'run' ? 'Run ' + b.run[nivel] : n.e[0]) : 'Es el último' }
     if (porTurno && f.f === 'descanso') sig = 'Es lo que viene'
+    if (f.f === 'run') sig = b.runAlt || ''
     if (b.tipo === 'simulacro' && f.f === 'trabajo') { e = b.ex[R.cortes.length]; const n = b.ex[R.cortes.length + 1]; sig = `Tramo ${R.cortes.length + 1} de ${b.ex.length}. ` + (n ? 'Después: ' + n[0] : 'Es el último') }
     if (b.tipo === 'amrap' && f.f === 'trabajo') sig = 'Vueltas: ' + R.vueltas
     if (b.tipo === 'tiempo' && f.f === 'trabajo' && b.vueltas > 1) sig = `Vuelta ${R.cortes.length + 1} de ${b.vueltas}`

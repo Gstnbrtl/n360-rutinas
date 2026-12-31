@@ -82,3 +82,8 @@
 .ed-ck{display:flex;align-items:center;gap:.6rem;min-height:44px;margin-top:.4rem;font-family:var(--font-cond);font-weight:600;font-size:1rem;color:var(--text)}
 .ed-ck input{width:22px;height:22px;accent-color:var(--red)}
 .ed-pie{margin-top:1rem}
+.cl-bl li.cl-mitad{padding:.9rem 0 .4rem;font-family:var(--font-cond);font-weight:800;font-size:1.05rem;color:var(--red2)}
+.cl-extra{margin:.7rem 0 0;padding:.7rem .9rem;border-radius:12px;background:var(--surface2);font-family:var(--font-body);font-size:.92rem;line-height:1.45;color:var(--text)}
+.cl-extra b{display:block;font-family:var(--font-cond);font-weight:800;font-size:1.1rem}
+.cl-extra.run{background:var(--red-dim)}
+#ovReloj[data-f=run]{background:#8B1A2B}
