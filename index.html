@@ -347,7 +347,7 @@ select option{background:var(--surface);color:var(--text)}
 .modal-foot{padding:.85rem 1.2rem;display:flex;gap:.6rem;justify-content:flex-end;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--surface2);border-radius:0 0 14px 14px}
 
 /* ── TOAST ───────────────────────────────────────── */
-.toast{position:fixed;bottom:5.5rem;right:1.25rem;background:var(--text);color:#fff;padding:.65rem 1.1rem;border-radius:8px;font-size:.82rem;opacity:0;transform:translateY(10px);transition:all .22s;z-index:400;pointer-events:none;border-left:3px solid var(--red);box-shadow:var(--shadow-md)}
+.toast{position:fixed;bottom:5.5rem;right:1.25rem;max-width:calc(100vw - 2.5rem);background:var(--text);color:var(--bg);padding:.65rem 1.1rem;border-radius:8px;font-size:.82rem;opacity:0;transform:translateY(10px);transition:all .22s;z-index:10020;pointer-events:none;border-left:3px solid var(--red);box-shadow:var(--shadow-md)}
 .toast.on{opacity:1;transform:translateY(0)}
 
 /* ── DIVIDER ─────────────────────────────────────── */

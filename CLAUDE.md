@@ -164,7 +164,8 @@ Visor 3D propio, en español. `index.html` carga `ejercicios3d/indice.js` (nombr
 
 Funcional (miércoles) y Mi Hyrox (rutinas A y B + sábado) para el portal del cliente. El entrenador las ve con el botón "Clases" del menú, con todas las semanas.
 
-- `programa.js`: contenido semana por semana. **Es el único archivo a tocar para cambiar o sumar semanas**; el formato está explicado arriba del archivo.
+- `programa.js`: contenido semana por semana. Es la versión original de cada clase; el formato está explicado arriba del archivo.
+- Gastón edita desde la app (botón "Clases" → "Editar esta clase"). Sus cambios van en `exVideos['__clases__']` (columna `ex_videos`) y tienen prioridad sobre `programa.js`; valen para esa semana y para cuando el ciclo la repite. No cambiar la cantidad de semanas de `programa.js` sin tener en cuenta que esas claves usan el número de semana.
 - `clases.js`: pantallas, reloj y marcas. `clases.css`: estilos.
 - La semana se elige sola por fecha desde `inicio`; al terminar la lista vuelve a la primera.
 - Duraciones pedidas: funcional 70 a 90 min; sábado de Hyrox 45 a 60 min.

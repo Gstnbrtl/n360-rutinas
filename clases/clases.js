@@ -14,12 +14,24 @@
   const quien = () => (typeof _portalClientId !== 'undefined' && _portalClientId) || 'entrenador'
   const claveMarcas = () => 'n360_clases_marcas_' + quien()
 
+  let borrador = null, tocado = false
   let clase = 'funcional', semana = 0, parte = 'c', nivel = leer('n360_clases_nivel', 0), entrenador = false, ov, rl
 
   /** Número de semana desde el arranque: puede ser negativo si todavía no empezó. */
   function semanaDe(c, hoy = new Date()) { return Math.round((lunes(hoy) - fecha(P[c].inicio)) / DIA / 7) }
-  const contenido = () => { const s = P[clase].semanas; return s[semana % s.length] }
-  const sesion = () => (clase === 'funcional' ? contenido() : contenido()[parte])
+  /* Lo que edita el entrenador viaja a la nube dentro de ex_videos, en la clave '__clases__':
+     { 'hyrox|3|c': sesión, 'hyrox|3|n': nombre de la semana, 'funcional|2|': sesión }. null = volver a la original. */
+  const CLAVE = '__clases__'
+  const cambios = () => (typeof exVideos === 'object' && exVideos && exVideos[CLAVE]) || {}
+  const claveDe = (c, n, p) => c + '|' + n + '|' + (c === 'hyrox' ? p : '')
+  const original = (c, n, p) => { const l = P[c].semanas, s = l[n % l.length]; return c === 'hyrox' ? s[p] : s }
+  /** Lo editado vale para esa semana y para cuando se repite en los ciclos siguientes. */
+  function vigente(c, n, p) {
+    const e = cambios(), largo = P[c].semanas.length
+    for (let i = n; i >= 0; i -= largo) { const v = e[claveDe(c, i, p)]; if (v) return v; if (v === null) break }
+    return original(c, n, p)
+  }
+  const sesion = () => vigente(clase, semana, parte)
   const lunesDe = (n) => mas(fecha(P[clase].inicio), 7 * n)
   // Lleva la fecha para que las marcas de ciclos distintos no se pisen.
   const idSesion = () => clase + '|' + P[clase].inicio + '|' + semana + '|' + (clase === 'hyrox' ? parte : '')
@@ -54,6 +66,8 @@
       const v = b.dataset.v
       const a = b.dataset.a
       if (a === 'cerrar') return cerrar()
+      if (a === 'editar') return editar()
+      if (a.startsWith('e-')) return accionEditor(a.slice(2), b)
       if (a === 'reloj') return abrirReloj(sesion().bloques[v])
       if (a === 'marca') return anotar(ov.querySelector('.cl-marca input').value.trim())
       if (a === 'nivel') { nivel = Number(v); guardar('n360_clases_nivel', nivel) }
@@ -64,10 +78,12 @@
       if (a !== 'nivel') ov.scrollTop = 0
       ov.querySelector(`[data-a="${a}"][data-v="${v}"]:not(:disabled)`)?.focus()
     })
+    ov.addEventListener('input', () => { if (borrador) tocado = true })
+    ov.addEventListener('change', cambioEditor)
     addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || document.querySelector('#ov3D.on')) return
       if (rl.classList.contains('on')) cerrarReloj()
-      else if (ov.classList.contains('on')) cerrar()
+      else if (ov.classList.contains('on')) (borrador ? cancelar() : cerrar())
     })
   }
 
@@ -85,6 +101,7 @@
     ov.querySelector('[data-a=cerrar]').focus()
   }
   function cerrar() {
+    if (borrador && !soltar()) return
     ov.classList.remove('on')
     document.documentElement.style.overflow = ''
   }
@@ -98,12 +115,13 @@
     let h = `<div class="cl-top"><button type="button" class="cl-b" data-a="cerrar">Volver</button><h2 id="clTitulo">${hx ? 'Mi Hyrox' : 'Funcional'}</h2></div><div class="cl-cuerpo">`
     if (entrenador) h += `<div class="cl-seg">${boton('clase', 'funcional', 'Funcional', !hx)}${boton('clase', 'hyrox', 'Hyrox', hx)}</div>`
     h += `<div class="cl-semana"><button type="button" class="cl-b" data-a="semana" data-v="-1" aria-label="Semana anterior" ${semana <= 0 ? 'disabled' : ''}>&#8592;</button>
-      <div><strong>${hx ? esc(contenido().n) : 'Miércoles ' + corta(dia)}</strong>${semana === ahora ? 'Esta semana' : 'Semana del ' + corta(lunesDe(semana))}</div>
+      <div><strong>${hx ? esc(vigente('hyrox', semana, 'n')) : 'Miércoles ' + corta(dia)}</strong>${semana === ahora ? 'Esta semana' : 'Semana del ' + corta(lunesDe(semana))}</div>
       <button type="button" class="cl-b" data-a="semana" data-v="1" aria-label="Semana siguiente" ${semana >= tope ? 'disabled' : ''}>&#8594;</button></div>`
-    if (ahora < 0) h += `<p class="cl-aviso">${hx ? `Hyrox arranca la semana del ${corta(fecha(P.hyrox.inicio))}. La primera clase es el sábado ${corta(mas(fecha(P.hyrox.inicio), 5))}. Mientras tanto, mirá cómo viene la primera semana.` : `La primera clase es el miércoles ${corta(mas(fecha(P.funcional.inicio), 2))}.`}</p>`
+    if (ahora < 0) h += `<p class="cl-aviso">${hx ? `Hyrox arranca la semana del ${corta(fecha(P.hyrox.inicio))}. La primera clase es el sábado ${corta(mas(fecha(P.hyrox.inicio), 5))}. ${entrenador ? '' : 'Mientras tanto, mirá cómo viene la primera semana.'}` : `La primera clase es el miércoles ${corta(mas(fecha(P.funcional.inicio), 2))}.`}</p>`
     if (hx) h += `<div class="cl-seg">${boton('parte', 'a', 'Rutina A', parte === 'a')}${boton('parte', 'b', 'Rutina B', parte === 'b')}${boton('parte', 'c', 'Sábado', parte === 'c')}</div>`
     h += `<h3 class="cl-h">${esc(ses.n)}</h3><p class="cl-foco">${esc(ses.foco)}. Dura unos ${total} minutos.</p>`
     if (hx && parte !== 'c') h += '<p class="cl-nota">Hacela el día que quieras de lunes a jueves. Dejá un día libre entre la A y la B, y llegá descansado al sábado.</p>'
+    if (entrenador) h += `<button type="button" class="cl-go cl-editar" data-a="editar">Editar esta clase</button>${cambios()[claveDe(clase, semana, parte)] ? '<p class="cl-nota">Esta clase tiene cambios tuyos.</p>' : ''}`
     h += `<div class="cl-seg" role="group" aria-label="Nivel">${NIVELES.map((n, i) => boton('nivel', i, n, nivel === i)).join('')}</div>`
     ses.bloques.forEach((b, i) => {
       h += `<section class="cl-bl ${b.tipo === 'libre' ? '' : 'fuerte'}"><header><h3>${esc(b.t)}</h3><span>${b.m} min</span></header>`
@@ -118,6 +136,191 @@
       <tr><th>Estación</th><th>Mujeres</th><th>Varones</th></tr><tr><td>SkiErg</td><td>1000 m</td><td>1000 m</td></tr><tr><td>Empuje de trineo, 50 m</td><td>102 kg</td><td>152 kg</td></tr><tr><td>Arrastre de trineo, 50 m</td><td>78 kg</td><td>103 kg</td></tr><tr><td>Burpee con salto largo</td><td>80 m</td><td>80 m</td></tr><tr><td>Remo</td><td>1000 m</td><td>1000 m</td></tr><tr><td>Granjero, 200 m</td><td>2 x 16 kg</td><td>2 x 24 kg</td></tr><tr><td>Zancadas, 100 m</td><td>10 kg</td><td>20 kg</td></tr><tr><td>Wall ball, 100</td><td>4 kg</td><td>6 kg</td></tr></table></div></section>`
     h += '<p class="cl-nota">Si sentís dolor, mareo o falta de aire que no afloja, pará y avisale al profe.</p></div>'
     ov.innerHTML = h
+  }
+
+  /* ── Editor del entrenador ── */
+  const TIPOS = { libre: 'Sin reloj', intervalo: 'Intermitente (trabajo y descanso)', emom: 'Cada minuto (EMOM)', amrap: 'AMRAP', tiempo: 'Por tiempo', simulacro: 'Simulacro por tramos' }
+  // campo: [etiqueta, mínimo, máximo, valor inicial]
+  const CAMPOS = { trab: ['Trabajo (seg)', 5, 1800, 40], desc: ['Descanso (seg)', 0, 600, 20], cada: ['Cada cuántos seg', 15, 600, 60], vueltas: ['Vueltas', 1, 50, 3], pausa: ['Pausa entre vueltas (seg)', 0, 900, 60], tope: ['Duración o tope (min)', 1, 120, 15] }
+  const USA = { libre: [], intervalo: ['trab', 'desc', 'vueltas', 'pausa'], emom: ['cada', 'vueltas'], amrap: ['tope'], tiempo: ['vueltas', 'tope'], simulacro: ['tope'] }
+  const copia = (x) => JSON.parse(JSON.stringify(x))
+  const EJ = () => ['', ['', '', ''], '']
+
+  /** Minutos que dura el reloj del bloque. */
+  function minutosReloj(b) {
+    if (b.tipo === 'intervalo') return ((b.trab + b.desc) * b.ex.length * b.vueltas - b.desc + b.pausa * (b.vueltas - 1)) / 60
+    if (b.tipo === 'emom') return (b.cada * b.vueltas * b.ex.length) / 60
+    return b.tipo === 'libre' ? 0 : b.tope
+  }
+  function nombresEj() {
+    const s = new Set()
+    P.funcional.semanas.concat(P.hyrox.semanas.flatMap((w) => [w.a, w.b, w.c])).forEach((x) => x.bloques.forEach((b) => b.ex.forEach((e) => s.add(e[0]))))
+    Object.values(window.N360_3D?.nombres || {}).forEach((n) => s.add(n))
+    return [...s].sort((a, b) => a.localeCompare(b))
+  }
+  function editar() {
+    borrador = copia(sesion())
+    if (clase === 'hyrox') borrador.sem = vigente('hyrox', semana, 'n')
+    tocado = false
+    pintarEditor()
+    ov.scrollTop = 0
+    ov.querySelector('[data-a=e-cancelar]').focus()
+  }
+  const soltar = () => { if (tocado && !confirm('Hay cambios sin guardar. ¿Salir igual?')) return false; borrador = null; tocado = false; return true }
+  function cancelar() { if (soltar()) { pintar(); ov.scrollTop = 0; ov.querySelector('[data-a=editar]').focus() } }
+
+  function pintarEditor() {
+    const d = borrador, hx = clase === 'hyrox'
+    const campo = (et, attrs, valor, tipo = 'text') => `<label class="ed-c"><span>${et}</span><input type="${tipo}" ${attrs} value="${esc(valor)}"></label>`
+    const bot = (a, txt, attrs = '', et = '') => `<button type="button" class="cl-b" data-a="e-${a}" ${attrs} ${et ? `aria-label="${et}"` : ''}>${txt}</button>`
+    const opciones = ['funcional', 'hyrox'].map((c) => `<optgroup label="${c === 'hyrox' ? 'Hyrox' : 'Funcional'}">` + P[c].semanas.map((s, i) => (c === 'hyrox' ? ['a', 'b', 'c'] : ['']).map((p) => `<option value="${c}|${i}|${p}">${esc(`Semana ${i + 1}: ${vigente(c, i, p).n}`)}</option>`).join('')).join('') + '</optgroup>').join('')
+    ov.innerHTML = `<div class="cl-top">${bot('cancelar', 'Cancelar')}<h2 id="clTitulo">Editar clase</h2>${bot('guardar', 'Guardar', 'aria-pressed="true"')}</div><div class="cl-cuerpo ed">
+      <p class="cl-aviso">${hx ? 'Hyrox, semana del ' + corta(lunesDe(semana)) + ', ' + { a: 'Rutina A', b: 'Rutina B', c: 'Sábado' }[parte] : 'Funcional, miércoles ' + corta(mas(lunesDe(semana), 2))}. Al guardar, tus clientes ven el cambio la próxima vez que abran la app.</p>
+      <label class="ed-c"><span>Usar otra clase como base (opcional)</span><select data-base><option value="">Seguir con esta</option>${opciones}</select></label>
+      ${hx ? campo('Nombre de la semana', 'data-g="sem" maxlength="60"', d.sem) : ''}${campo('Nombre de la clase', 'data-g="n" maxlength="60"', d.n)}${campo('De qué se trata', 'data-g="foco" maxlength="140"', d.foco)}
+      <datalist id="edNombres">${nombresEj().map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+      ${d.bloques.map((b, i) => `<section class="cl-bl" data-b="${i}"><header><h3>Bloque ${i + 1}</h3><div class="ed-m">${bot('subir', '&#8593;', i ? '' : 'disabled', 'Subir bloque ' + (i + 1))}${bot('bajar', '&#8595;', i < d.bloques.length - 1 ? '' : 'disabled', 'Bajar bloque ' + (i + 1))}${bot('sacar', 'Quitar', '', 'Quitar bloque ' + (i + 1))}</div></header>
+        ${campo('Título', 'data-f="t" maxlength="70"', b.t)}
+        <label class="ed-c"><span>Cómo se hace</span><select data-f="tipo">${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === b.tipo ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+        <div class="ed-g">${campo('Minutos en total', 'data-f="m" data-num min="1" max="120" inputmode="numeric"', b.m, 'number')}${USA[b.tipo].map((k) => campo(CAMPOS[k][0], `data-f="${k}" data-num min="${CAMPOS[k][1]}" max="${CAMPOS[k][2]}" inputmode="numeric"`, b[k], 'number')).join('')}</div>
+        <label class="ed-c"><span>Indicación para la gente</span><textarea data-f="nota" rows="3" maxlength="300">${esc(b.nota)}</textarea></label>
+        ${b.ex.map((e, j) => { const niv = Array.isArray(e[1]); return `<fieldset class="ed-e" data-e="${j}"><legend>Ejercicio ${j + 1}</legend><div class="ed-m">${bot('esubir', '&#8593;', j ? '' : 'disabled', 'Subir ejercicio')}${bot('ebajar', '&#8595;', j < b.ex.length - 1 ? '' : 'disabled', 'Bajar ejercicio')}${bot('esacar', 'Quitar', '', 'Quitar ejercicio')}</div>
+          ${campo('Ejercicio', 'data-x="0" list="edNombres" maxlength="70"', e[0])}
+          <label class="ed-ck"><input type="checkbox" data-niv ${niv ? 'checked' : ''}> Distinto para cada nivel</label>
+          ${niv ? NIVELES.map((n, l) => campo(n, `data-l="${l}" maxlength="120"`, e[1][l])).join('') : campo('Cantidad', 'data-l="todo" maxlength="120"', e[1])}
+          ${campo('Reemplazo, por ejemplo para quien no corre (opcional)', 'data-x="2" maxlength="140"', e[2] || '')}</fieldset>` }).join('')}
+        ${bot('emas', '+ Agregar ejercicio')}</section>`).join('')}
+      <button type="button" class="cl-go" data-a="e-mas">+ Agregar bloque</button>
+      <div class="cl-seg ed-pie">${bot('original', 'Volver a la original')}${bot('guardar', 'Guardar', 'aria-pressed="true"')}</div></div>`
+  }
+
+  /** Pasa lo escrito en pantalla al borrador. */
+  function leerEditor() {
+    const d = borrador
+    ov.querySelectorAll('[data-g]').forEach((i) => { d[i.dataset.g] = i.value.trim() })
+    ov.querySelectorAll('[data-b]').forEach((s) => {
+      const b = d.bloques[s.dataset.b]
+      s.querySelectorAll('[data-f]').forEach((i) => {
+        const f = i.dataset.f
+        if (!('num' in i.dataset)) { b[f] = i.value.trim(); return }
+        const n = Math.round(Number(i.value)), min = Number(i.min)
+        b[f] = i.value === '' || !Number.isFinite(n) ? (CAMPOS[f] ? CAMPOS[f][3] : 10) : Math.min(Number(i.max), Math.max(min, n))
+      })
+      USA[b.tipo].forEach((k) => { b[k] ??= CAMPOS[k][3] })
+      s.querySelectorAll('[data-e]').forEach((c) => {
+        const e = b.ex[c.dataset.e], v = (q) => c.querySelector(q)?.value.trim() ?? ''
+        e[0] = v('[data-x="0"]')
+        e[2] = v('[data-x="2"]')
+        const una = c.querySelector('[data-l=todo]')
+        e[1] = una ? una.value.trim() : [0, 1, 2].map((l) => v(`[data-l="${l}"]`))
+        const niv = c.querySelector('[data-niv]').checked
+        if (niv && una) e[1] = [e[1], e[1], e[1]]
+        if (!niv && !una) e[1] = e[1][1] || e[1][0]
+      })
+    })
+  }
+  function cambioEditor(e) {
+    if (!borrador) return
+    if (e.target.matches('[data-base]')) {
+      if (!e.target.value) return
+      if (tocado && !confirm('Se reemplaza lo que cambiaste en esta pantalla. ¿Seguir?')) { e.target.value = ''; return }
+      const [c, n, p] = e.target.value.split('|'), sem = borrador.sem
+      borrador = copia(vigente(c, Number(n), p))
+      if (clase === 'hyrox') borrador.sem = sem
+      tocado = true
+      pintarEditor()
+      return
+    }
+    tocado = true
+    if (!e.target.matches('[data-niv], [data-f=tipo]')) return
+    const bloque = e.target.closest('[data-b]').dataset.b, ej = e.target.closest('[data-e]')?.dataset.e
+    leerEditor()
+    pintarEditor()
+    ov.querySelector(ej === undefined ? `[data-b="${bloque}"] [data-f=tipo]` : `[data-b="${bloque}"] [data-e="${ej}"] [data-niv]`).focus()
+  }
+  function accionEditor(a, boton) {
+    if (a === 'cancelar') return cancelar()
+    if (a === 'guardar') return guardarEdicion()
+    if (a === 'original') return volverOriginal()
+    const i = Number(boton.closest('[data-b]')?.dataset.b), j = Number(boton.closest('[data-e]')?.dataset.e)
+    leerEditor()
+    const l = borrador.bloques, ex = l[i]?.ex
+    const mover = (lista, de, a2) => lista.splice(a2, 0, lista.splice(de, 1)[0])
+    let foco = `[data-b="${i}"] [data-f=t]`
+    if (a === 'sacar') { if (!confirm(`¿Quitar el bloque "${l[i].t || i + 1}" con sus ejercicios?`)) return; l.splice(i, 1); foco = '[data-a=e-mas]' }
+    if (a === 'subir') { mover(l, i, i - 1); foco = `[data-b="${i - 1}"] [data-f=t]` }
+    if (a === 'bajar') { mover(l, i, i + 1); foco = `[data-b="${i + 1}"] [data-f=t]` }
+    if (a === 'mas') { l.push({ t: '', m: 10, tipo: 'libre', nota: '', ex: [EJ()] }); foco = `[data-b="${l.length - 1}"] [data-f=t]` }
+    if (a === 'emas') { ex.push(EJ()); foco = `[data-b="${i}"] [data-e="${ex.length - 1}"] [data-x="0"]` }
+    if (a === 'esacar') { ex.splice(j, 1); foco = `[data-b="${i}"] [data-a=e-emas]` }
+    if (a === 'esubir') { mover(ex, j, j - 1); foco = `[data-b="${i}"] [data-e="${j - 1}"] [data-x="0"]` }
+    if (a === 'ebajar') { mover(ex, j, j + 1); foco = `[data-b="${i}"] [data-e="${j + 1}"] [data-x="0"]` }
+    tocado = true
+    pintarEditor()
+    ov.querySelector(foco)?.focus()
+  }
+
+  /** Guarda en este equipo y en la nube. `cambiar` recibe el mapa de clases editadas. */
+  async function subir(cambiar) {
+    let nube = null
+    if (currentUser) {
+      // Se parte de lo último que hay en la nube, por si se editó desde otro equipo.
+      const { data, error } = await supa.from('db_overrides').select('ex_videos').eq('user_id', currentUser.id).maybeSingle()
+      if (error) throw error
+      nube = data
+    }
+    const todo = { ...(nube?.ex_videos || exVideos) }
+    todo[CLAVE] = { ...todo[CLAVE] }
+    cambiar(todo[CLAVE])
+    if (currentUser) {
+      const fila = { ex_videos: todo, updated_at: new Date().toISOString() }
+      const t = supa.from('db_overrides')
+      const { data, error } = await (nube ? t.update(fila).eq('user_id', currentUser.id) : t.insert({ user_id: currentUser.id, ...fila })).select('user_id')
+      if (error) throw error
+      if (!data?.length) throw new Error('No se guardó ninguna fila')
+    }
+    exVideos = todo
+    guardar('n360_ex_videos', exVideos)
+  }
+  async function terminarEdicion(cambiar, mensaje) {
+    const botones = ov.querySelectorAll('[data-a^="e-"]')
+    botones.forEach((b) => { b.dataset.antes = b.disabled ? '1' : ''; b.disabled = true })
+    try {
+      await subir(cambiar)
+    } catch (e) {
+      console.error('clases:', e)
+      botones.forEach((b) => { b.disabled = b.dataset.antes === '1' })
+      showToast('⚠ No se pudo guardar. Revisá la conexión y probá de nuevo: tus cambios siguen en pantalla.', 6000)
+      return
+    }
+    borrador = null
+    tocado = false
+    pintar()
+    ov.scrollTop = 0
+    ov.querySelector('[data-a=editar]').focus()
+    showToast(currentUser ? mensaje : 'Guardado solo en este equipo: no hay sesión iniciada')
+  }
+  function guardarEdicion() {
+    leerEditor()
+    const d = copia(borrador), sem = d.sem
+    delete d.sem
+    d.bloques.forEach((b) => {
+      b.ex = b.ex.filter((e) => e[0]).map((e) => (e[2] ? e : e.slice(0, 2)))
+      Object.keys(CAMPOS).forEach((k) => { if (!USA[b.tipo].includes(k)) delete b[k] })
+      b.t ||= TIPOS[b.tipo]
+      b.m = Math.max(b.m, Math.ceil(minutosReloj(b)))
+    })
+    d.bloques = d.bloques.filter((b) => b.ex.length)
+    if (!d.n) return showToast('⚠ Ponele un nombre a la clase')
+    if (!d.bloques.length) return showToast('⚠ La clase necesita al menos un ejercicio')
+    const k = claveDe(clase, semana, parte), kn = claveDe(clase, semana, 'n'), semCambio = clase === 'hyrox' && sem && sem !== vigente('hyrox', semana, 'n')
+    return terminarEdicion((m) => { m[k] = d; if (semCambio) m[kn] = sem }, '✓ Clase guardada')
+  }
+  function volverOriginal() {
+    if (!confirm('Se pierden tus cambios en esta clase y vuelve la original. ¿Seguir?')) return
+    const k = claveDe(clase, semana, parte)
+    // null frena también los cambios heredados del ciclo anterior.
+    return terminarEdicion((m) => { if (semana >= P[clase].semanas.length) m[k] = null; else delete m[k] }, '✓ Volvió la clase original')
   }
 
   /* ── Marcas (quedan en este celular) ── */
@@ -285,8 +488,8 @@
     if (!caja) return
     const hoy = new Date().getDay()
     const una = (c) => {
-      const n = semanaDe(c), s = P[c].semanas[Math.max(0, n) % P[c].semanas.length], hx = c === 'hyrox', d = mas(fecha(P[c].inicio), 7 * Math.max(0, n) + DIA_CLASE[c])
-      const sub = hoy === (hx ? 6 : 3) && n >= 0 ? 'Hoy hay clase: ' + (hx ? s.c.n.replace('Sábado: ', '') : s.n) : n < 0 ? 'Arranca el ' + corta(d) : hx ? '2 rutinas y la clase del sábado' : 'Esta semana: ' + s.n
+      const n = semanaDe(c), hx = c === 'hyrox', s = vigente(c, Math.max(0, n), 'c'), d = mas(fecha(P[c].inicio), 7 * Math.max(0, n) + DIA_CLASE[c])
+      const sub = hoy === (hx ? 6 : 3) && n >= 0 ? 'Hoy hay clase: ' + s.n.replace('Sábado: ', '') : n < 0 ? 'Arranca el ' + corta(d) : hx ? '2 rutinas y la clase del sábado' : 'Esta semana: ' + s.n
       return `<button type="button" class="cl-tarjeta" style="background-image:url(media/GYM${hx ? 4 : 2}.jpeg)" onclick="N360Clases.abrir('${c}')"><span class="cl-dia">${d.getDate()}<small>${hx ? 'Sáb' : 'Mié'}</small></span><span><b>${hx ? 'Mi Hyrox' : 'Funcional'}</b><span class="cl-sub">${esc(sub)}</span></span></button>`
     }
     caja.innerHTML = una('funcional') + una('hyrox')

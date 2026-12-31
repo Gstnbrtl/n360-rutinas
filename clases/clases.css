@@ -65,3 +65,20 @@
 .re-bot button{flex:1;min-height:62px;border-radius:16px;border:none;font-family:var(--font-cond);font-weight:800;font-size:1.3rem;cursor:pointer;background:rgba(0,0,0,.35);color:#fff}
 .re-bot button.ppal{flex:2;background:#fff;color:#111}
 @media(prefers-reduced-motion:reduce){#ovReloj{transition:none}}
+.cl-editar{margin:0 0 .9rem}
+.ed-c,.ed-ck{text-transform:none;letter-spacing:normal}
+.ed textarea{resize:vertical;line-height:1.45}
+.ed-c{display:block;margin:.7rem 0 0;font-family:var(--font-cond);font-weight:600;font-size:.95rem;color:var(--gray)}
+.ed-c span{display:block;margin-bottom:.25rem}
+.ed input:not([type=checkbox]),.ed select,.ed textarea{width:100%;min-height:46px;padding:.5rem .8rem;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-family:var(--font-body);font-size:16px}
+#ovClases select:focus-visible,#ovClases textarea:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ed .cl-bl{margin-top:1.1rem}
+.ed .cl-bl header{align-items:center}
+.ed-m{display:flex;gap:.4rem}
+.ed-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .7rem;align-items:end}
+.ed-e{margin:1rem 0;padding:.4rem .8rem .9rem;border:1px solid var(--border2);border-radius:12px;min-width:0}
+.ed-e legend{padding:0 .4rem;font-family:var(--font-cond);font-weight:700;font-size:1.05rem;color:var(--red2)}
+.ed-e .ed-m{justify-content:flex-end}
+.ed-ck{display:flex;align-items:center;gap:.6rem;min-height:44px;margin-top:.4rem;font-family:var(--font-cond);font-weight:600;font-size:1rem;color:var(--text)}
+.ed-ck input{width:22px;height:22px;accent-color:var(--red)}
+.ed-pie{margin-top:1rem}
