@@ -160,6 +160,16 @@ Visor 3D propio, en español. `index.html` carga `ejercicios3d/indice.js` (nombr
 - `LICENCIAS.txt` (MIT) tiene que quedar publicado junto con los archivos.
 - No funciona abriendo `index.html` con doble clic (`file://`): necesita servidor local o la web.
 
+## Clases grupales (`clases/`)
+
+Funcional (miércoles) y Mi Hyrox (rutinas A y B + sábado) para el portal del cliente. El entrenador las ve con el botón "Clases" del menú, con todas las semanas.
+
+- `programa.js`: contenido semana por semana. **Es el único archivo a tocar para cambiar o sumar semanas**; el formato está explicado arriba del archivo.
+- `clases.js`: pantallas, reloj y marcas. `clases.css`: estilos.
+- La semana se elige sola por fecha desde `inicio`; al terminar la lista vuelve a la primera.
+- Duraciones pedidas: funcional 70 a 90 min; sábado de Hyrox 45 a 60 min.
+- Las marcas quedan solo en el celular del cliente (`n360_clases_marcas_<clientId>`).
+
 ## Git workflow
 
 Hooks configured in `.claude/settings.json` run automatically:
